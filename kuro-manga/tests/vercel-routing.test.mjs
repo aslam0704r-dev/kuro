@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { resolveRequestUrl } from '../api/kuro.mjs';
-import { createCatalogueRoutes } from '../server/catalogue/routes.mjs';
+import { createCatalogueRoutes, catalogueRoute } from '../server/catalogue/routes.mjs';
 
 const request = (url, query) => ({ url, query, method: 'GET', headers: { host: 'kuro.example', 'x-forwarded-proto': 'https' }, socket: { remoteAddress: '127.0.0.1' } });
 
@@ -62,4 +62,44 @@ test('all dynamic function rewrites use a transport-specific capture name', asyn
       assert.ok(rewrite.destination.includes(':kuroPath*'));
     }
   }
+});
+
+
+test('Preview catalogue reads work without borrowing the Production Redis store', async () => {
+  const keys = ['VERCEL','VERCEL_ENV','UPSTASH_REDIS_REST_URL','UPSTASH_REDIS_REST_TOKEN','AUTH_ENCRYPTION_KEY'];
+  const saved = Object.fromEntries(keys.map(key => [key, process.env[key]]));
+  const invoke = async environment => {
+    process.env.VERCEL = '1';
+    process.env.VERCEL_ENV = environment;
+    delete process.env.UPSTASH_REDIS_REST_URL;
+    delete process.env.UPSTASH_REDIS_REST_TOKEN;
+    delete process.env.AUTH_ENCRYPTION_KEY;
+    const req = request('/api/kuro?__route=%2Fapi%2Fcatalogue%2Fproviders');
+    const res = {
+      headers: {},
+      setHeader(key, value) { this.headers[key] = value; },
+      writeHead(code, headers = {}) { this.statusCode = code; Object.assign(this.headers, headers); },
+      end(body) { this.body = body; }
+    };
+    await catalogueRoute(req, res, new URL('https://kuro.example/api/catalogue/providers'));
+    return res;
+  };
+  try {
+    const production = await invoke('production');
+    assert.equal(production.statusCode, 503);
+    const preview = await invoke('preview');
+    assert.equal(preview.statusCode, 200);
+    assert.ok(JSON.parse(preview.body).providers.length > 0);
+  } finally {
+    for (const key of keys) {
+      if (saved[key] === undefined) delete process.env[key];
+      else process.env[key] = saved[key];
+    }
+  }
+});
+
+test('Content Security Policy permits externally hosted provider image artwork', async () => {
+  const config = JSON.parse(await readFile(new URL('../vercel.json', import.meta.url), 'utf8'));
+  const csp = config.headers.find(row => row.source === '/(.*)').headers.find(row => row.key === 'Content-Security-Policy').value;
+  assert.match(csp, /img-src[^;]*https:/);
 });
