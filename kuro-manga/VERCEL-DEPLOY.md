@@ -14,8 +14,7 @@ settings below continue to apply.
 
 ## 1. Import the correct project folder
 
-Extract the ZIP, then put its contents in your repository. The repository/project
-root must contain package.json, vercel.json, api/, server/, scripts/ and dist/.
+Extract the ZIP, then put its contents in your repository. The repository/project root must contain package.json, vercel.json, api/, server/, scripts/ and web-export/. The supplied archive keeps the prepared web export in web-export/; npm run build creates dist/ automatically before Vercel publishes it.
 This ZIP removes the original kuro-main/Kuro-manga wrapper.
 
 Import that repository in Vercel. Choose **Other** for the framework and leave the
@@ -23,7 +22,7 @@ Root Directory at the folder containing vercel.json. The included configuration 
 
 | Setting | Value |
 |---|---|
-| Install command | npm ci --ignore-scripts |
+| Install command | npm install --ignore-scripts (the supplied ZIP has no lockfile) |
 | Build command | npm run build |
 | Output directory | dist |
 | Node version | 22.x, from package.json |

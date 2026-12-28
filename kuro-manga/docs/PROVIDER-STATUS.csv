@@ -1,4 +1,4 @@
-﻿line,requested_name,canonical_name,canonical_id,candidate_url,current_directory_url,address_provenance,homepage_check,homepage_checked_at,kuro_connection,latest_service_check,service_checked_at,candidate_pipeline_check,sample_title,sample_chapter,sample_pages,failure_stage,failure_reason
+line,requested_name,canonical_name,canonical_id,candidate_url,current_directory_url,address_provenance,homepage_check,homepage_checked_at,kuro_connection,latest_service_check,service_checked_at,candidate_pipeline_check,sample_title,sample_chapter,sample_pages,failure_stage,failure_reason
 1,11toon,11toon,11toon,https://www.11toon.com/,https://www.11toon.com/,extension-source-config,reachable,2026-10-13T12:07:29.066Z,external,not installed,,not a tested reader family,,,,,
 2,1Manga.co,1Manga.co,1mangaco,https://1manga.co/,https://1manga.co/,extension-source-config,reachable,2026-10-13T12:07:29.077Z,external,not installed,,not a tested reader family,,,,,
 3,1piecemanga.com,1piecemanga.com,1piecemangacom,https://1piecemanga.com/,,user-supplied-hostname,request-failed,2026-10-13T12:07:29.078Z,unresolved,not installed,,not a tested reader family,,,,,Provider URL is not allowed

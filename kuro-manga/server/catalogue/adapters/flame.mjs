@@ -22,8 +22,10 @@ export function createFlameAdapter(p,read){
    if(!Array.isArray(rows)||rows.length>10000)throw sourceError('Source catalogue data unavailable');
    if(action==='popular'||params.filters?.sort==='POPULAR')rows=[...rows].sort((a,b)=>Number.isFinite(a.popularityRank)&&Number.isFinite(b.popularityRank)?a.popularityRank-b.popularityRank:(b.views||0)-(a.views||0));
    if(action==='search'&&params.filters?.sort==='LATEST')rows=[...rows].sort((a,b)=>(b.last_edit||0)-(a.last_edit||0));
-   const q=normal(params.q);if(q)rows=rows.filter(row=>[row.title,...row.altTitles||[]].some(title=>normal(title).includes(q)));
-   const items=rows.map(map).filter(Boolean),start=(page-1)*48;return applyPageFilters({items:items.slice(start,start+48),...start+48<items.length?{nextPage:page+1}:{}},params.filters);
+   const words=String(params.q||'').toLowerCase().split(/\s+/).map(normal).filter(Boolean);
+   if(words.length)rows=rows.filter(row=>{const hay=[row.title,...row.altTitles||[]].map(normal).join(' ');return words.every(w=>hay.includes(w));});
+   const filtered=applyPageFilters({items:rows.map(map).filter(Boolean)},params.filters),start=(page-1)*48;
+   return {...filtered,items:filtered.items.slice(start,start+48),...start+48<filtered.items.length?{nextPage:page+1}:{}};
   }
   if(action==='details'||action==='chapters'){
    const id=numeric(params.id,'-'),value=await data('series/'+id+'.json?id='+id);

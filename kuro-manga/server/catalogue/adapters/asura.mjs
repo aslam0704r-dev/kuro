@@ -14,8 +14,12 @@ function astroData(html,required){
 export function createAsuraAdapter(p,read){
  const slug=id=>{const prefix=p.id+'-';if(typeof id!=='string'||!id.startsWith(prefix)||! /^[a-z0-9][a-z0-9-]{0,180}$/.test(id.slice(prefix.length)))throw sourceError('Invalid source identity',400);return id.slice(prefix.length);};
  async function document(series){return read(new URL('/comics/'+series,p.website).href);}
- function map(row,id){return {...unknownManga(p,id,row.title),description:strip(row.description),coverUrl:httpsURL(row.coverUrl||row.cover,p.website),author:strip(row.author)||undefined,
-  altTitles:Array.isArray(row.alt_titles)?row.alt_titles.map(strip).slice(0,30):[],genres:Array.isArray(row.genres)?row.genres.map(x=>strip(x.name)).slice(0,40):[],status:statusOf(row.status),kind:['MANGA','MANHWA','MANHUA'].includes(String(row.type).toUpperCase())?String(row.type).toUpperCase():undefined,rating:Number.isFinite(row.rating)?row.rating:undefined};}
+ function map(row,id){
+  const rawLatest=row.latest_chapter??row.latestChapter??row.latest_chapter_number??(Array.isArray(row.chapters)&&row.chapters[0]?.number);
+  const latestNum=typeof rawLatest==='object'&&rawLatest?Number(rawLatest.number??rawLatest.chapter_number):Number(rawLatest);
+  return {...unknownManga(p,id,row.title),description:strip(row.description),coverUrl:httpsURL(row.coverUrl||row.cover,p.website),author:strip(row.author)||undefined,
+  ...(Number.isFinite(latestNum)&&latestNum>0?{latestChapter:'Ch. '+latestNum}:{}),
+  altTitles:Array.isArray(row.alt_titles)?row.alt_titles.map(strip).slice(0,30):[],genres:Array.isArray(row.genres)?row.genres.map(x=>strip(x.name)).slice(0,40):[],status:statusOf(row.status),kind:['MANGA','MANHWA','MANHUA'].includes(String(row.type).toUpperCase())?String(row.type).toUpperCase():'MANHWA',rating:Number.isFinite(row.rating)?row.rating:undefined};}
  return {async call(action,params={}){
   if(['search','popular','latest'].includes(action)){
    const page=pageNumber(params.page),url=new URL('https://api.asurascans.com/api/series');url.searchParams.set('offset',(page-1)*20);url.searchParams.set('limit','20');if(params.q)url.searchParams.set('search',params.q);

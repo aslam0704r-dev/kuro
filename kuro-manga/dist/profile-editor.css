@@ -83,3 +83,35 @@
 @media(max-width:800px){#kuro-profile-dialog{max-width:650px}.kuro-profile-shell{grid-template-columns:1fr;min-height:0}.kuro-profile-hero{border-right:0;border-bottom:1px solid #b38a4229}.kuro-profile-hero-plane{min-height:260px;padding:24px 27px;display:grid;grid-template-columns:180px 1fr;gap:0 20px;align-items:center}.kuro-profile-hero-caption{grid-column:1/-1;margin-bottom:6px}.kuro-profile-avatar-stage{width:160px;height:160px;margin:12px auto 5px}.kuro-profile-portrait{width:115px;height:130px;border-radius:24px 9px 24px 9px}#kuro-profile-hero-initial{font-size:80px}.kuro-profile-avatar-caption{font-size:6px;letter-spacing:1px;bottom:-7px;padding:4px 7px}.kuro-profile-live-copy{text-align:left}#kuro-profile-live-name{font-size:38px;margin:9px 0 10px}#kuro-profile-live-name.is-long-name{font-size:29px}.kuro-profile-live-copy p{font-size:11px}.kuro-profile-live-label{font-size:9px}.kuro-profile-hero-footer{display:none}.kuro-profile-workspace{padding:27px 32px}.kuro-profile-heading{margin-bottom:21px}#kuro-profile-title{font-size:53px}.kuro-profile-particles i:nth-child(n+5){display:none}}
 @media(max-width:520px){#kuro-profile-launch{right:14px;bottom:16px;max-width:calc(100vw - 28px)}#kuro-profile-dialog{width:calc(100vw - 22px);max-height:calc(100dvh - 22px);border-radius:18px}.kuro-profile-chrome{min-height:52px;padding:9px 14px 9px 19px}.kuro-profile-brand{font-size:25px}.kuro-profile-brand span{font-size:10px}.kuro-profile-hero-plane{grid-template-columns:130px 1fr;min-height:224px;padding:16px 18px 21px;gap:0 14px}.kuro-profile-hero-caption{font-size:9px;margin-bottom:2px}.kuro-profile-card-mark{font-size:20px}.kuro-profile-avatar-stage{width:127px;height:127px;margin:11px auto 5px}.kuro-profile-portrait{width:89px;height:102px;border-radius:19px 7px 19px 7px}#kuro-profile-hero-initial{font-size:67px}.kuro-profile-avatar-caption{font-size:5px;letter-spacing:1px;padding:4px 5px;bottom:-9px}.kuro-profile-live-label{font-size:8px}#kuro-profile-live-name{font-size:32px}#kuro-profile-live-name.is-long-name{font-size:25px}.kuro-profile-live-copy p{font-size:10px}.kuro-profile-workspace{padding:25px 20px}.kuro-profile-heading{margin-bottom:22px}#kuro-profile-title{font-size:48px}.kuro-profile-heading p{font-size:12px}.kuro-profile-dropzone{padding:14px 12px;gap:12px}.kuro-profile-photo{width:56px;height:61px}.kuro-profile-drop-copy strong{max-width:210px;font-size:11px}.kuro-profile-drop-copy>span{font-size:10px}.kuro-profile-drop-copy small{font-size:8px}.kuro-profile-photo-actions{gap:8px}#kuro-profile-dialog button{font-size:11px;padding:12px 13px}.kuro-profile-live-copy{min-width:0}}
 @media(prefers-reduced-motion:reduce){#kuro-profile-launch,#kuro-profile-launch::before,#kuro-profile-launch *,#kuro-profile-dialog,#kuro-profile-dialog *,#kuro-profile-dialog *::before,#kuro-profile-dialog *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}.kuro-profile-hero-plane{transform:none!important}.kuro-profile-dropzone:hover{transform:none}#kuro-profile-launch:hover{transform:none}}
+.kuro-profile-stats{margin-top:22px;padding-top:20px;border-top:1px solid #98713b29}
+.kuro-profile-stats-head{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:14px}
+.kuro-profile-stats-title{display:flex;flex-direction:column;gap:3px}
+.kuro-profile-stats-kicker{font-size:9px;letter-spacing:1.6px;text-transform:uppercase;color:#d5b587;font-weight:700}
+.kuro-profile-stats-title strong{font-size:13px;color:#f5ebdc;font-weight:600}
+.kuro-profile-stats-modes{display:flex;gap:6px;flex-wrap:wrap}
+#kuro-profile-dialog .kuro-profile-mode-btn{min-height:28px;padding:5px 10px;font-size:10px;border-radius:6px}
+#kuro-profile-dialog .kuro-profile-mode-btn.is-active{border-color:#d5b587;background:#352918;color:#f5ebdc}
+.kuro-profile-stats-kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:14px}
+.kuro-profile-kpi{padding:11px 12px;border-radius:10px;background:#14120f;border:1px solid #8d704c42;display:flex;flex-direction:column;gap:3px}
+.kuro-profile-kpi.is-time{border-color:#34d39940}
+.kuro-profile-kpi-label{font-size:9px;text-transform:uppercase;letter-spacing:1.2px;color:#c9b493}
+.kuro-profile-kpi.is-time .kuro-profile-kpi-label{color:#6ee7b7}
+.kuro-profile-kpi-value{font-size:19px;font-weight:700;color:#f5ebdc;font-variant-numeric:tabular-nums}
+.kuro-profile-kpi small{font-size:10px;color:#9f917c}
+.kuro-profile-chart{padding:12px 10px 10px;border-radius:11px;background:#0c0b09;border:1px solid #725b3536}
+.kuro-profile-chart-bars{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;align-items:end}
+.kuro-profile-chart-col{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0}
+.kuro-profile-chart-vals{display:flex;flex-direction:column;align-items:center;font-size:9px;line-height:1.2;font-variant-numeric:tabular-nums}
+.kuro-profile-chart-vals .is-ch{color:#f0b77b;font-weight:700}
+.kuro-profile-chart-vals .is-tm{color:#34d399}
+.kuro-profile-chart-track{display:flex;align-items:flex-end;justify-content:center;gap:3px;width:100%;height:78px;padding:0 2px;border-bottom:1px solid #ffffff14}
+.kuro-profile-bar{display:block;width:9px;min-height:4px;border-radius:3px 3px 1px 1px}
+.kuro-profile-bar.is-chapters{background:linear-gradient(180deg,#f0b77b,#b67d3d)}
+.kuro-profile-bar.is-time{background:linear-gradient(180deg,#34d399,#059669)}
+.kuro-profile-chart-day{font-size:9px;color:#b4a58d;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.kuro-profile-chart-col.is-today .kuro-profile-chart-day{color:#f0b77b;font-weight:700}
+.kuro-profile-chart-legend{display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap;margin-top:9px;padding-top:7px;border-top:1px solid #ffffff0d;font-size:10px;color:#b2a188}
+.kuro-profile-legend-item{display:inline-flex;align-items:center;gap:5px}
+.kuro-profile-legend-item i{width:8px;height:8px;border-radius:2px;display:inline-block}
+.kuro-profile-legend-item i.is-chapters{background:#f0b77b}
+.kuro-profile-legend-item i.is-time{background:#34d399}

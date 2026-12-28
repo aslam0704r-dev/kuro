@@ -1,3 +1,4 @@
+import '../server/ensure-dist.mjs';
 import { readFile, readdir, stat } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';

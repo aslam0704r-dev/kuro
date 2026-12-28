@@ -1,0 +1,6 @@
+{
+  "name": "Kuro — Manga & Manhwa Reader",
+  "description": "Kuro manga and manhwa reader with provider catalogue, complete-chapter verification, device library import, and profile studio.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

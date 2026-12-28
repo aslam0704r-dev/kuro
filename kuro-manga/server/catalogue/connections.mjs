@@ -13,19 +13,6 @@ export default {
       "akazascans.org"
     ]
   },
-  "apcomics": {
-    "website": "https://apcomics.org/",
-    "seriesPath": "/manga/",
-    "chapterPattern": "^/[^/?]*(?:chapter|bolum|capitulo|bölüm|ch-)[^/?]*/?$|^/[^/?]+-[0-9]+(?:[.-][0-9]+)*/?$",
-    "selectors": {},
-    "textHosts": [
-      "apcomics.org",
-      "www.apcomics.org"
-    ],
-    "imageHosts": [
-      "apcomics.org"
-    ]
-  },
   "anisascans": {
     "website": "https://anisascans.in/",
     "seriesPath": "/manga/",
@@ -50,19 +37,6 @@ export default {
     ],
     "imageHosts": [
       "anikiga.com"
-    ]
-  },
-  "apollcomics": {
-    "website": "https://apollcomics.es/",
-    "seriesPath": "/manga/",
-    "chapterPattern": "^/[^/?]*(?:chapter|bolum|capitulo|bölüm|ch-)[^/?]*/?$|^/[^/?]+-[0-9]+(?:[.-][0-9]+)*/?$",
-    "selectors": {},
-    "textHosts": [
-      "apollcomics.es",
-      "www.apollcomics.es"
-    ],
-    "imageHosts": [
-      "cdn1.apollcomics.es"
     ]
   },
   "arenascan": {
@@ -94,19 +68,6 @@ export default {
       "i1.wp.com"
     ]
   },
-  "arbxcomix": {
-    "website": "https://arbxcomix.com/",
-    "seriesPath": "/manga/",
-    "chapterPattern": "^/[^/?]*(?:chapter|bolum|capitulo|bölüm|ch-)[^/?]*/?$|^/[^/?]+-[0-9]+(?:[.-][0-9]+)*/?$",
-    "selectors": {},
-    "textHosts": [
-      "arbxcomix.com",
-      "www.arbxcomix.com"
-    ],
-    "imageHosts": [
-      "arbxcomix.com"
-    ]
-  },
   "3asq": {
     "website": "https://3asq.online/",
     "seriesPath": "/manga/",
@@ -133,45 +94,6 @@ export default {
       "leitor.borutoexplorer.com.br"
     ]
   },
-  "bymichiscan": {
-    "website": "https://bymichiby.com/",
-    "seriesPath": "/manga/",
-    "chapterPattern": "^/[^/?]*(?:chapter|bolum|capitulo|bölüm|ch-)[^/?]*/?$|^/[^/?]+-[0-9]+(?:[.-][0-9]+)*/?$",
-    "selectors": {},
-    "textHosts": [
-      "bymichiby.com",
-      "www.bymichiby.com"
-    ],
-    "imageHosts": [
-      "bymichiby.com"
-    ]
-  },
-  "cucumbermanga": {
-    "website": "https://cucumbermanga.com/",
-    "seriesPath": "/manga/",
-    "chapterPattern": "^/[^/?]*(?:chapter|bolum|capitulo|bölüm|ch-)[^/?]*/?$|^/[^/?]+-[0-9]+(?:[.-][0-9]+)*/?$",
-    "selectors": {},
-    "textHosts": [
-      "cucumbermanga.com",
-      "www.cucumbermanga.com"
-    ],
-    "imageHosts": [
-      "cucumbermanga.com"
-    ]
-  },
-  "cafecomyaoi": {
-    "website": "https://cafecomyaoi.com.br/",
-    "seriesPath": "/manga/",
-    "chapterPattern": "^/[^/?]*(?:chapter|bolum|capitulo|bölüm|ch-)[^/?]*/?$|^/[^/?]+-[0-9]+(?:[.-][0-9]+)*/?$",
-    "selectors": {},
-    "textHosts": [
-      "cafecomyaoi.com.br",
-      "www.cafecomyaoi.com.br"
-    ],
-    "imageHosts": [
-      "cafecomyaoi.com.br"
-    ]
-  },
   "cocomic": {
     "website": "https://cocomic.co/",
     "seriesPath": "/manga/",
@@ -185,19 +107,6 @@ export default {
       "cdn2.cocomic.co"
     ]
   },
-  "euphoriascan": {
-    "website": "https://euphoriascan.com/",
-    "seriesPath": "/manga/",
-    "chapterPattern": "^/[^/?]*(?:chapter|bolum|capitulo|bölüm|ch-)[^/?]*/?$|^/[^/?]+-[0-9]+(?:[.-][0-9]+)*/?$",
-    "selectors": {},
-    "textHosts": [
-      "euphoriascan.com",
-      "www.euphoriascan.com"
-    ],
-    "imageHosts": [
-      "euphoriascan.com"
-    ]
-  },
   "decadencescans": {
     "website": "https://reader.decadencescans.com/",
     "seriesPath": "/manga/",
@@ -209,19 +118,6 @@ export default {
     ],
     "imageHosts": [
       "reader.decadencescans.com"
-    ]
-  },
-  "gedecomix": {
-    "website": "https://gedecomix.com/",
-    "seriesPath": "/porncomic/",
-    "chapterPattern": "^/[^/?]*(?:chapter|bolum|capitulo|bölüm|ch-)[^/?]*/?$|^/[^/?]+-[0-9]+(?:[.-][0-9]+)*/?$",
-    "selectors": {},
-    "textHosts": [
-      "gedecomix.com",
-      "www.gedecomix.com"
-    ],
-    "imageHosts": [
-      "gedecomix.com"
     ]
   },
   "gakamangas": {
@@ -287,34 +183,6 @@ export default {
     ],
     "imageHosts": [
       "blogger.googleusercontent.com"
-    ]
-  },
-  "kanzenin": {
-    "website": "https://kanzenin.info/",
-    "seriesPath": "/manga/",
-    "chapterPattern": "^/[^/?]*(?:chapter|bolum|capitulo|bölüm|ch-)[^/?]*/?$|^/[^/?]+-[0-9]+(?:[.-][0-9]+)*/?$",
-    "selectors": {},
-    "textHosts": [
-      "kanzenin.info",
-      "www.kanzenin.info"
-    ],
-    "imageHosts": [
-      "cdnmeta.xyz"
-    ]
-  },
-  "inkapk": {
-    "website": "https://inkapk.net/",
-    "seriesPath": "/obras/",
-    "chapterPattern": "^/[^/?]*(?:chapter|bolum|capitulo|bölüm|ch-)[^/?]*/?$|^/[^/?]+-[0-9]+(?:[.-][0-9]+)*/?$",
-    "selectors": {
-      "description": ".ink-det-desc"
-    },
-    "textHosts": [
-      "inkapk.net",
-      "www.inkapk.net"
-    ],
-    "imageHosts": [
-      "inkapk.net"
     ]
   },
   "kingofshojo": {
@@ -424,19 +292,6 @@ export default {
       "i2.wp.com"
     ]
   },
-  "lilymanga": {
-    "website": "https://lilymanga.net/",
-    "seriesPath": "/gl/",
-    "chapterPattern": "^/[^/?]*(?:chapter|bolum|capitulo|bölüm|ch-)[^/?]*/?$|^/[^/?]+-[0-9]+(?:[.-][0-9]+)*/?$",
-    "selectors": {},
-    "textHosts": [
-      "lilymanga.net",
-      "www.lilymanga.net"
-    ],
-    "imageHosts": [
-      "lilymanga.net"
-    ]
-  },
   "lhtranslation": {
     "website": "https://lhtranslation.net/",
     "seriesPath": "/manga/",
@@ -464,19 +319,6 @@ export default {
       "i1.wp.com",
       "i2.wp.com",
       "i0.wp.com"
-    ]
-  },
-  "mangacrazy": {
-    "website": "https://mangacrazy.net/",
-    "seriesPath": "/manga/",
-    "chapterPattern": "^/[^/?]*(?:chapter|bolum|capitulo|bölüm|ch-)[^/?]*/?$|^/[^/?]+-[0-9]+(?:[.-][0-9]+)*/?$",
-    "selectors": {},
-    "textHosts": [
-      "mangacrazy.net",
-      "www.mangacrazy.net"
-    ],
-    "imageHosts": [
-      "cdn.mangadistrict.com"
     ]
   },
   "mangadistrict": {
@@ -602,33 +444,6 @@ export default {
       "manhuanext.com"
     ]
   },
-  "manhwadesu": {
-    "website": "https://manhwadesu.wiki/",
-    "seriesPath": "/komik/",
-    "chapterPattern": "^/[^/?]*(?:chapter|bolum|capitulo|bölüm|ch-)[^/?]*/?$|^/[^/?]+-[0-9]+(?:[.-][0-9]+)*/?$",
-    "selectors": {},
-    "textHosts": [
-      "manhwadesu.wiki",
-      "www.manhwadesu.wiki"
-    ],
-    "imageHosts": [
-      "cdn.gilakomik.id"
-    ],
-    "inferMime": true
-  },
-  "manhwahubto": {
-    "website": "https://manhwahub.to/",
-    "seriesPath": "/manhwa/",
-    "chapterPattern": "^/[^/?]*(?:chapter|bolum|capitulo|bölüm|ch-)[^/?]*/?$|^/[^/?]+-[0-9]+(?:[.-][0-9]+)*/?$",
-    "selectors": {},
-    "textHosts": [
-      "manhwahub.to",
-      "www.manhwahub.to"
-    ],
-    "imageHosts": [
-      "cdn.manhwahub.to"
-    ]
-  },
   "miauscan": {
     "website": "https://leemiau.com/",
     "seriesPath": "/manga/",
@@ -666,19 +481,6 @@ export default {
     ],
     "imageHosts": [
       "c4.manhwatop.com"
-    ]
-  },
-  "moondaisyscans": {
-    "website": "https://moondaisyscans.pro/",
-    "seriesPath": "/manga/",
-    "chapterPattern": "^/[^/?]*(?:chapter|bolum|capitulo|bölüm|ch-)[^/?]*/?$|^/[^/?]+-[0-9]+(?:[.-][0-9]+)*/?$",
-    "selectors": {},
-    "textHosts": [
-      "moondaisyscans.pro",
-      "www.moondaisyscans.pro"
-    ],
-    "imageHosts": [
-      "c.mng1.lol"
     ]
   },
   "mhscans": {
@@ -760,32 +562,6 @@ export default {
       "pantheon-scan.com"
     ]
   },
-  "octopusmanga": {
-    "website": "https://octopusmanga.com/",
-    "seriesPath": "/manga/",
-    "chapterPattern": "^/[^/?]*(?:chapter|bolum|capitulo|bölüm|ch-)[^/?]*/?$|^/[^/?]+-[0-9]+(?:[.-][0-9]+)*/?$",
-    "selectors": {},
-    "textHosts": [
-      "octopusmanga.com",
-      "www.octopusmanga.com"
-    ],
-    "imageHosts": [
-      "octopusmanga.com"
-    ]
-  },
-  "orchisasia": {
-    "website": "https://www.orchisasia.org/",
-    "seriesPath": "/comic/",
-    "chapterPattern": "^/[^/?]*(?:chapter|bolum|capitulo|bölüm|ch-)[^/?]*/?$|^/[^/?]+-[0-9]+(?:[.-][0-9]+)*/?$",
-    "selectors": {},
-    "textHosts": [
-      "www.orchisasia.org",
-      "orchisasia.org"
-    ],
-    "imageHosts": [
-      "cdn.orchisasia.org"
-    ]
-  },
   "rackus": {
     "website": "https://rackusreads.com/",
     "seriesPath": "/manga/",
@@ -797,32 +573,6 @@ export default {
     ],
     "imageHosts": [
       "rackusreads.com"
-    ]
-  },
-  "paritehaber": {
-    "website": "https://www.paritehaber.com/",
-    "seriesPath": "/manga/",
-    "chapterPattern": "^/[^/?]*(?:chapter|bolum|capitulo|bölüm|ch-)[^/?]*/?$|^/[^/?]+-[0-9]+(?:[.-][0-9]+)*/?$",
-    "selectors": {},
-    "textHosts": [
-      "www.paritehaber.com",
-      "paritehaber.com"
-    ],
-    "imageHosts": [
-      "www.paritehaber.com"
-    ]
-  },
-  "petrotechsociety": {
-    "website": "https://www.petrotechsociety.org/",
-    "seriesPath": "/manga/",
-    "chapterPattern": "^/[^/?]*(?:chapter|bolum|capitulo|bölüm|ch-)[^/?]*/?$|^/[^/?]+-[0-9]+(?:[.-][0-9]+)*/?$",
-    "selectors": {},
-    "textHosts": [
-      "www.petrotechsociety.org",
-      "petrotechsociety.org"
-    ],
-    "imageHosts": [
-      "space.petrotechsociety.org"
     ]
   },
   "ravenscans": {
@@ -888,19 +638,6 @@ export default {
     ],
     "imageHosts": [
       "img3.sing-manga.com"
-    ]
-  },
-  "seraphicdeviltry": {
-    "website": "https://seraphic-deviltry.com/",
-    "seriesPath": "/manga/",
-    "chapterPattern": "^/[^/?]*(?:chapter|bolum|capitulo|bölüm|ch-)[^/?]*/?$|^/[^/?]+-[0-9]+(?:[.-][0-9]+)*/?$",
-    "selectors": {},
-    "textHosts": [
-      "seraphic-deviltry.com",
-      "www.seraphic-deviltry.com"
-    ],
-    "imageHosts": [
-      "seraphic-deviltry.com"
     ]
   },
   "s2manga": {
@@ -981,21 +718,6 @@ export default {
       "en-thunderscans.com"
     ]
   },
-  "toonily": {
-    "website": "https://toonily.com/",
-    "seriesPath": "/serie/",
-    "chapterPattern": "^/[^/?]*(?:chapter|bolum|capitulo|bölüm|ch-)[^/?]*/?$|^/[^/?]+-[0-9]+(?:[.-][0-9]+)*/?$",
-    "selectors": {
-      "description": "div.content-area div.summary__content"
-    },
-    "textHosts": [
-      "toonily.com",
-      "www.toonily.com"
-    ],
-    "imageHosts": [
-      "data.tnlycdn.com"
-    ]
-  },
   "tortuga": {
     "website": "https://tortugaceviri.com/",
     "seriesPath": "/manga/",
@@ -1063,19 +785,6 @@ export default {
       "files.catbox.moe"
     ]
   },
-  "yurionline": {
-    "website": "https://yuri-online.com/",
-    "seriesPath": "/manga/",
-    "chapterPattern": "^/[^/?]*(?:chapter|bolum|capitulo|bölüm|ch-)[^/?]*/?$|^/[^/?]+-[0-9]+(?:[.-][0-9]+)*/?$",
-    "selectors": {},
-    "textHosts": [
-      "yuri-online.com",
-      "www.yuri-online.com"
-    ],
-    "imageHosts": [
-      "yuri-online.com"
-    ]
-  },
   "zinmanga": {
     "website": "https://mangazin.org/",
     "seriesPath": "/manga/",
@@ -1089,20 +798,6 @@ export default {
       "manhuatop.org",
       "img-1.mangazin.org"
     ]
-  },
-  "yaoihub": {
-    "website": "https://yaoihub.org/",
-    "seriesPath": "/manga/",
-    "chapterPattern": "^/[^/?]*(?:chapter|bolum|capitulo|bölüm|ch-)[^/?]*/?$|^/[^/?]+-[0-9]+(?:[.-][0-9]+)*/?$",
-    "selectors": {},
-    "textHosts": [
-      "yaoihub.org",
-      "www.yaoihub.org"
-    ],
-    "imageHosts": [
-      "yaoihub.org"
-    ],
-    "inferMime": true
   },
   "flamecomics": {
     "website": "https://flamecomics.xyz/",
@@ -1227,20 +922,6 @@ export default {
     "seriesLabel": "Series",
     "chapterLabel": "Chapter"
   },
-  "darkroomfansub": {
-    "website": "https://lector-darkroomfansub.blogspot.com/",
-    "selectors": {
-      "pages": "article#reader div.separator img"
-    },
-    "textHosts": [
-      "lector-darkroomfansub.blogspot.com"
-    ],
-    "imageHosts": [
-      "blogger.googleusercontent.com"
-    ],
-    "seriesLabel": "Series",
-    "chapterLabel": "Chapter"
-  },
   "datgarscan": {
     "website": "https://datgarscanlation.blogspot.com/",
     "selectors": {},
@@ -1279,18 +960,6 @@ export default {
     "seriesLabel": "Series",
     "chapterLabel": "Chapter"
   },
-  "yurimoonsub": {
-    "website": "https://yurimoonsub.blogspot.com/",
-    "selectors": {},
-    "textHosts": [
-      "yurimoonsub.blogspot.com"
-    ],
-    "imageHosts": [
-      "blogger.googleusercontent.com"
-    ],
-    "seriesLabel": "Series",
-    "chapterLabel": "Chapter"
-  },
   "xsanomanga": {
     "website": "https://www.xsano-manga.com/",
     "selectors": {
@@ -1316,5 +985,30 @@ export default {
     ],
     "seriesLabel": "Series",
     "chapterLabel": "Chapter"
+  },
+  "comix": {
+    "website": "https://comix.to/",
+    "textHosts": [
+      "comix.to",
+      "www.comix.to"
+    ],
+    "imageHosts": [
+      "comix.to",
+      "www.comix.to"
+    ],
+    "inferMime": true
+  },
+  "mangadraft": {
+    "website": "https://www.mangadraft.com/",
+    "textHosts": [
+      "www.mangadraft.com",
+      "mangadraft.com"
+    ],
+    "imageHosts": [
+      "www.mangadraft.com",
+      "mangadraft.com",
+      "img.mangadraft.com"
+    ],
+    "inferMime": true
   }
 };

@@ -4,7 +4,7 @@ For Vercel, follow [../VERCEL-DEPLOY.md](../VERCEL-DEPLOY.md). The static output
 dist/; /api/auth/* and /__proxy are handled by the included Node Vercel function.
 
 For another Node host, use Node 22.13+ in the 22.x line, install with
-npm ci --ignore-scripts, run npm run build, then npm start. Set NODE_ENV=production,
+npm install --ignore-scripts, run npm run build, then npm start. Set NODE_ENV=production,
 an exact HTTPS PUBLIC_ORIGIN, your Supabase settings, an explicit encryption key
 and the Upstash REST settings. Configure the reverse proxy to preserve Host and
 serve only the intended public domain.

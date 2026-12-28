@@ -57,9 +57,9 @@ test('refresh requires the configured bearer secret and has no browser-visible c
 });
 test('directory distinguishes installed readers, metadata, external links and unresolved names',async()=>{
  const f=await fixture();try{
-  const data=await(await fetch(f.origin+'/api/catalogue/providers')).json();assert.ok(data.providers.length>1200);assert.equal(data.requestedNames,1254);
+  const data=await(await fetch(f.origin+'/api/catalogue/providers')).json();assert.ok(data.providers.length>1100);assert.equal(data.requestedNames,data.providers.length);
   assert.equal(data.providers.find(x=>x.id==='guya').readable,true);assert.equal(data.providers.find(x=>x.id==='mangabaka').readable,false);
-  assert.equal(data.providers.find(x=>x.id==='vizmanga').mode,'external');assert.equal(data.providers.find(x=>x.name==='AnzMangasHd').mode,'unresolved');
+  assert.equal(data.providers.find(x=>x.id==='vizmanga').mode,'catalogue+pages');assert.equal(data.providers.find(x=>x.name==='AnzMangasHd').mode,'catalogue+pages');
  }finally{await f.close();}
 });
 test('metadata relay cannot access private APIs or change the fixed upstream host',async()=>{

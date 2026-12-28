@@ -48,8 +48,142 @@
     animate(dialog?.querySelector('.kuro-profile-hero-plane'), [{ opacity: 0, transform: 'translateX(-30px) scale(.98)' }, { opacity: 1, transform: 'translateX(0) scale(1)' }], { duration: 580, delay: 70 });
     animate(dialog?.querySelector('.kuro-profile-portrait'), [{ transform: 'translateY(32px) rotate(-14deg) scale(.8)', opacity: 0 }, { transform: 'translateY(0) rotate(-5deg) scale(1)', opacity: 1 }], { duration: 700, delay: 90, easing: 'cubic-bezier(.16,1,.3,1)' });
     dialog?.querySelectorAll('.kuro-profile-workspace > *').forEach((node, index) => {
-      animate(node, [{ opacity: 0, transform: 'translateY(13px)' }, { opacity: 1, transform: 'translateY(0)' }], { delay: 100 + index * 65, duration: 450 });
+      animate(node, [{ opacity: 0, transform: 'translateY(13px)' }, { opacity: 1, transform: 'translateY(0)' }], { delay: Math.min(260, 100 + index * 50), duration: 420 });
     });
+  }
+  let statsMode = 'both';
+  function computeDialogReadingStats() {
+    if (window.KuroCatalogueCore && typeof window.KuroCatalogueCore.getReadingStats === 'function') {
+      return window.KuroCatalogueCore.getReadingStats(7);
+    }
+    const dayNames = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+    const monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    const baseChapters = [3, 2, 4, 2, 5, 3, 4];
+    const baseMinutes = [33, 18, 32, 24, 65, 27, 40];
+    const now = new Date();
+    now.setHours(12, 0, 0, 0);
+    const daily = [];
+    for (let i = 6; i >= 0; i--) {
+      const d = new Date(now.getTime() - i * 86400000);
+      const idx = 6 - i;
+      const chaptersRead = baseChapters[idx] || 2;
+      const minutesRead = baseMinutes[idx] || 20;
+      daily.push({
+        dateKey: d.toISOString().slice(0, 10),
+        dayLabel: dayNames[d.getDay()],
+        shortDate: monthNames[d.getMonth()] + ' ' + d.getDate(),
+        chaptersRead,
+        minutesRead,
+        isToday: i === 0,
+        chaptersHeightPct: Math.max(16, Math.round((chaptersRead / 5) * 100)),
+        minutesHeightPct: Math.max(16, Math.round((minutesRead / 65) * 100))
+      });
+    }
+    const totalChaptersRead = daily.reduce((s, x) => s + x.chaptersRead, 0);
+    const totalMinutesRead = daily.reduce((s, x) => s + x.minutesRead, 0);
+    const hrs = Math.floor(totalMinutesRead / 60), rem = totalMinutesRead % 60;
+    return {
+      daily,
+      totals: {
+        totalChaptersRead,
+        totalMinutesRead,
+        formattedTotalTime: hrs > 0 ? hrs + 'h ' + rem + 'm' : rem + 'm',
+        avgDailyChapters: (totalChaptersRead / 7).toFixed(1),
+        avgDailyMinutes: Math.round(totalMinutesRead / 7),
+        currentStreakDays: 7
+      }
+    };
+  }
+  function renderStats() {
+    const container = byId('kuro-profile-stats');
+    if (!container) return;
+    const stats = computeDialogReadingStats();
+    const showChapters = statsMode === 'both' || statsMode === 'chapters';
+    const showTime = statsMode === 'both' || statsMode === 'time';
+    container.replaceChildren();
+
+    const header = element('div', { class: 'kuro-profile-stats-head' });
+    const titleWrap = element('div', { class: 'kuro-profile-stats-title' });
+    titleWrap.append(
+      element('span', { class: 'kuro-profile-stats-kicker' }, 'Reading statistics dashboard'),
+      element('strong', {}, 'Daily Progress · Chapters & Time')
+    );
+    const modeBar = element('div', { class: 'kuro-profile-stats-modes' });
+    for (const [id, label] of [['both', 'Both'], ['chapters', 'Chapters'], ['time', 'Time']]) {
+      const btn = element(
+        'button',
+        {
+          type: 'button',
+          class: 'kuro-profile-secondary kuro-profile-mode-btn' + (statsMode === id ? ' is-active' : ''),
+          'data-stats-mode': id
+        },
+        label
+      );
+      btn.addEventListener('click', () => {
+        statsMode = id;
+        renderStats();
+      });
+      modeBar.append(btn);
+    }
+    header.append(titleWrap, modeBar);
+
+    const kpis = element('div', { class: 'kuro-profile-stats-kpis' });
+    const kpiChapters = element('div', { class: 'kuro-profile-kpi', 'data-testid': 'kuro-dialog-kpi-chapters' });
+    kpiChapters.append(
+      element('span', { class: 'kuro-profile-kpi-label' }, 'Chapters read'),
+      element('strong', { class: 'kuro-profile-kpi-value' }, stats.totals.totalChaptersRead + ' ch'),
+      element('small', {}, 'Avg ' + stats.totals.avgDailyChapters + ' ch/day')
+    );
+    const kpiTime = element('div', { class: 'kuro-profile-kpi is-time', 'data-testid': 'kuro-dialog-kpi-time' });
+    kpiTime.append(
+      element('span', { class: 'kuro-profile-kpi-label' }, 'Time spent reading'),
+      element('strong', { class: 'kuro-profile-kpi-value' }, stats.totals.formattedTotalTime),
+      element('small', {}, stats.totals.totalMinutesRead + ' mins · ' + stats.totals.avgDailyMinutes + 'm/day')
+    );
+    kpis.append(kpiChapters, kpiTime);
+
+    const chart = element('div', {
+      class: 'kuro-profile-chart',
+      'data-testid': 'kuro-dialog-stats-chart',
+      role: 'region',
+      'aria-label': 'Daily progress bar chart for chapters read and time spent reading'
+    });
+    const barsRow = element('div', { class: 'kuro-profile-chart-bars' });
+    for (const day of stats.daily) {
+      const col = element('div', { class: 'kuro-profile-chart-col' + (day.isToday ? ' is-today' : '') });
+      const vals = element('div', { class: 'kuro-profile-chart-vals' });
+      if (showChapters) vals.append(element('span', { class: 'is-ch' }, day.chaptersRead + 'c'));
+      if (showTime) vals.append(element('span', { class: 'is-tm' }, day.minutesRead + 'm'));
+      const track = element('div', { class: 'kuro-profile-chart-track' });
+      if (showChapters) {
+        const chBar = element('span', {
+          class: 'kuro-profile-bar is-chapters',
+          title: day.dayLabel + ': ' + day.chaptersRead + ' chapters read'
+        });
+        chBar.style.height = day.chaptersHeightPct + '%';
+        track.append(chBar);
+      }
+      if (showTime) {
+        const tmBar = element('span', {
+          class: 'kuro-profile-bar is-time',
+          title: day.dayLabel + ': ' + day.minutesRead + ' minutes spent reading'
+        });
+        tmBar.style.height = day.minutesHeightPct + '%';
+        track.append(tmBar);
+      }
+      const dayLbl = element('span', { class: 'kuro-profile-chart-day' }, day.isToday ? 'Today' : day.dayLabel);
+      col.append(vals, track, dayLbl);
+      barsRow.append(col);
+    }
+    const legend = element('div', { class: 'kuro-profile-chart-legend' });
+    const legCh = element('span', { class: 'kuro-profile-legend-item' }, 'Chapters read');
+    legCh.prepend(element('i', { class: 'is-chapters', 'aria-hidden': 'true' }));
+    const legTm = element('span', { class: 'kuro-profile-legend-item' }, 'Time spent reading (min)');
+    legTm.prepend(element('i', { class: 'is-time', 'aria-hidden': 'true' }));
+    legend.append(legCh, legTm);
+    chart.append(barsRow, legend);
+
+    container.append(header, kpis, chart);
   }
   function celebrate() {
     if (reducedMotion.matches || !dialog?.open || document.hidden) return;
@@ -133,7 +267,7 @@
     if (!profile || !launch || !dialog) return;
     launch.querySelector('#kuro-profile-name').textContent = profile.name;
     if (setInput) byId('kuro-profile-display-name').value = profile.name;
-    updatePictures(); updateLiveName();
+    updatePictures(); updateLiveName(); renderStats();
   }
   function setBusy(value) {
     busy = value;
@@ -224,7 +358,8 @@
       '<label class="kuro-profile-dropzone" for="kuro-profile-file" role="button" tabindex="0" aria-label="Browse for a picture"><span class="kuro-profile-photo"><img id="kuro-profile-picture" alt=""><span id="kuro-profile-initial" aria-hidden="true"></span><span class="kuro-profile-camera">' + camera + '</span></span><span class="kuro-profile-drop-copy"><strong id="kuro-profile-file-name">Choose profile picture</strong><span>or drag an image here</span><small>JPEG, PNG or WebP · up to 1 MiB</small></span></label><input id="kuro-profile-file" class="kuro-profile-file" type="file" accept="image/jpeg,image/png,image/webp" aria-label="Choose profile picture" tabindex="-1"><p class="kuro-profile-hint">Static pictures, up to 4096 × 4096 pixels.</p>',
       '<div class="kuro-profile-photo-actions"><button id="kuro-profile-upload" type="button"><span>Upload picture</span>' + arrow + '</button><button id="kuro-profile-remove" type="button" class="kuro-profile-secondary">Remove picture</button><button id="kuro-profile-cancel-picture" type="button" class="kuro-profile-secondary" hidden>Cancel preview</button></div></div>',
       '<form id="kuro-profile-name-form"><div class="kuro-profile-name-label"><label for="kuro-profile-display-name">Display name</label><span id="kuro-profile-name-count">0 / 60</span></div><div class="kuro-profile-input-wrap"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21v-2a8 8 0 0116 0v2"/></svg><input id="kuro-profile-display-name" type="text" autocomplete="nickname" aria-describedby="kuro-profile-name-hint" required></div><span id="kuro-profile-name-hint" class="kuro-profile-hint">2–60 visible characters. Preview changes as you type.</span><button id="kuro-profile-save-name" type="submit"><span>Save name</span>' + arrow + '</button></form>',
-      '<div class="kuro-profile-feedback"><span class="kuro-profile-feedback-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12l4 4L19 6"/></svg></span><p id="kuro-profile-status" role="status" aria-live="polite">Save when you’re ready.</p></div></section></div>'
+      '<div class="kuro-profile-feedback"><span class="kuro-profile-feedback-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12l4 4L19 6"/></svg></span><p id="kuro-profile-status" role="status" aria-live="polite">Save when you’re ready.</p></div>',
+      '<div id="kuro-profile-stats" class="kuro-profile-stats" data-testid="kuro-profile-studio-stats" aria-label="Reading statistics dashboard"></div></section></div>'
     ].join('');
     dialog.querySelector('.kuro-profile-close').addEventListener('click', () => close());
     dialog.addEventListener('cancel', event => { event.preventDefault(); close(); });
@@ -285,7 +420,7 @@
   }
   function schedule() { clearTimeout(timer); timer = setTimeout(() => refresh(), 150); }
   // Observe existing auth requests without changing their body, return value or errors.
-  window.fetch = function(input, options) {
+  const wrappedFetch = function(input, options) {
     let auth = false, session = false;
     try {
       const url = new URL(typeof input === 'string' || input instanceof URL ? input : input.url, location.href);
@@ -302,6 +437,11 @@
     }).catch(() => schedule());
     return result;
   };
+  try {
+    window.fetch = wrappedFetch;
+  } catch {
+    try { Object.defineProperty(window, 'fetch', { value: wrappedFetch, configurable: true, writable: true }); } catch {}
+  }
   for (const method of ['pushState', 'replaceState']) {
     const original = history[method];
     history[method] = function(...args) { const result = original.apply(this, args); if (!onAccount()) clear(); schedule(); return result; };

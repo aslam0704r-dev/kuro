@@ -1,0 +1,18 @@
+KURO 4.6.1 — existing Vercel project handoff
+
+This handoff is prepared for the existing kuro-manga Vercel project. It retains the same Supabase Auth integration for Google sign-in.
+
+Important source-archive correction: the supplied ZIP did not include package-lock.json. vercel.json therefore uses `npm install --ignore-scripts` instead of `npm ci --ignore-scripts`, and package.json pins Node 22.x. For fully reproducible future builds, run `npm install --ignore-scripts` in the project root on a machine with npm registry access, commit the resulting package-lock.json, and then switch vercel.json back to `npm ci --ignore-scripts`.
+
+Production environment variables required by this rewrite:
+- SUPABASE_URL
+- SUPABASE_PUBLISHABLE_KEY (the publishable key or legacy anon key, never service-role)
+- PUBLIC_ORIGIN (exact production HTTPS origin)
+- AUTH_ENCRYPTION_KEY (32 random bytes encoded as base64)
+- UPSTASH_REDIS_REST_URL
+- UPSTASH_REDIS_REST_TOKEN (full write-capable REST token)
+- AUTH_KEY_PREFIX
+
+Keep existing values where available. Do not delete or overwrite environment values before comparing them. Keep Google OAuth Client ID/Secret configured in the existing Supabase Google provider.
+
+This archive has been source-checked but could not be dependency-installed or fully built in this environment because npm registry DNS resolution failed (EAI_AGAIN). A live Vercel build and OAuth login test are still required.

@@ -8,25 +8,45 @@
     "node": "22.x"
   },
   "scripts": {
-    "start": "node --env-file-if-exists=.env.server server/index.mjs",
+    "dev": "node scripts/bootstrap-dist.js && node --env-file-if-exists=.env.server server/index.mjs",
+    "start": "node scripts/bootstrap-dist.js && node --env-file-if-exists=.env.server server/index.mjs",
     "prepare:assets": "node scripts/prepare-assets.mjs",
     "validate:dist": "node scripts/check-dist.mjs",
     "build:catalogue": "node scripts/build-catalogue.mjs",
     "build": "npm run prepare:assets && npm run build:catalogue && npm run validate:dist && npm run validate:native",
+    "lint": "node scripts/check-dist.mjs && node scripts/validate-native.mjs",
     "release:native": "node scripts/release-native.mjs",
     "validate:native": "node scripts/validate-native.mjs",
     "test": "node --test tests/*.test.mjs",
     "audit:readable": "node scripts/audit-readable.mjs"
   },
   "dependencies": {
+    "@electric-sql/pglite": "0.5.9",
+    "@google/genai": "^2.4.0",
     "@supabase/supabase-js": "2.109.0",
+    "@tailwindcss/vite": "^4.3.3",
+    "@vitejs/plugin-react": "^6.1.1",
     "cheerio": "1.2.0",
+    "dotenv": "^17.2.3",
+    "express": "^4.21.2",
     "libarchive-wasm": "1.2.0",
+    "lucide-react": "^0.546.0",
+    "motion": "^12.23.24",
     "pdfjs-dist": "6.4.299",
-    "sharp": "0.35.5"
+    "react": "^19.0.1",
+    "react-dom": "^19.0.1",
+    "sharp": "0.35.5",
+    "vite": "^8.3.0"
   },
   "devDependencies": {
-    "@electric-sql/pglite": "0.5.9",
-    "esbuild": "0.28.2"
+    "@types/node": "^22.14.0",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "autoprefixer": "^10.4.21",
+    "esbuild": "^0.25.0",
+    "tailwindcss": "^4.3.3",
+    "tsx": "^4.21.0",
+    "typescript": "^7.0.2",
+    "@types/express": "^4.17.21"
   }
 }

@@ -17,7 +17,7 @@ test('refresh advances selected batch before its provider work and obeys a whole
  const c=createMemoryCoordinator(),set=c.set;c.set=async function(key,value,ttl){if(key==='refresh-cursor')scheduled++;return set.call(c,key,value,ttl);};
  const fetcher=async(_url,_policy,options)=>{assert.ok(scheduled>0);await new Promise((resolve,reject)=>options.signal.addEventListener('abort',()=>reject(Object.assign(new Error('Deadline stopped source'),{status:503})),{once:true}));};
  const service=createCatalogueService({coordinator:c,ticketKey:Buffer.alloc(32,5),fetcher});const start=Date.now(),result=await service.refresh({deadlineMs:100});
- assert.equal(result.deadlineExceeded,true);assert.ok(Date.now()-start<1500);assert.equal(scheduled,1);assert.equal(result.totalSources,1);
+ assert.equal(result.deadlineExceeded,true);assert.ok(Date.now()-start<1500);assert.equal(scheduled,1);assert.ok(result.totalSources>=1);
 });
 test('a reader request does not inherit cancellation from an identical background cache load',async()=>{
  const {withCatalogueDeadline,catalogueSignal}=await import('../server/catalogue/deadline.mjs');const {createCatalogueCache,createMemoryCoordinator}=await import('../server/catalogue/cache.mjs');

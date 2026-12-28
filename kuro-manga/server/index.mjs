@@ -1,3 +1,4 @@
+import './ensure-dist.mjs';
 import http from 'node:http';
 import { authRoute } from './auth/routes.mjs';
 import { profileRoute } from './profile/routes.mjs';
@@ -9,7 +10,11 @@ import path from 'node:path';
 import { proxy } from './proxy.mjs';
 
 const root = path.resolve(process.env.WEB_ROOT || 'dist');
-const port = Number(process.env.PORT || 8081);
+const args = process.argv.slice(2);
+const portArgIdx = args.indexOf('--port');
+const hostArgIdx = args.indexOf('--host');
+const port = Number((portArgIdx !== -1 && args[portArgIdx + 1]) || process.env.PORT || 3000);
+const host = (hostArgIdx !== -1 && args[hostArgIdx + 1]) || '0.0.0.0';
 const types = { '.webmanifest': 'application/manifest+json', '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.mjs': 'text/javascript',
   '.css': 'text/css', '.json': 'application/json', '.wasm': 'application/wasm', '.bcmap': 'application/octet-stream', '.png': 'image/png',
   '.jpg': 'image/jpeg', '.webp': 'image/webp', '.svg': 'image/svg+xml',
@@ -54,5 +59,17 @@ const server = http.createServer(async (req, res) => {
 });
 server.requestTimeout = 35000;
 server.headersTimeout = 10000;
-server.listen(port, '0.0.0.0', () => process.stdout.write(`Kuro listening on ${port}\n`));
+let listenRetries = 0;
+server.on('error', (err) => {
+  if (err && err.code === 'EADDRINUSE' && listenRetries < 5) {
+    listenRetries += 1;
+    setTimeout(() => {
+      server.close();
+      server.listen(port, host);
+    }, 250);
+    return;
+  }
+  throw err;
+});
+server.listen(port, host, () => process.stdout.write(`Kuro listening on http://${host}:${port}\n`));
 for (const signal of ['SIGTERM', 'SIGINT']) process.on(signal, () => server.close());

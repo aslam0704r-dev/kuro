@@ -48,17 +48,82 @@ export function parseMadaraDetails(html,provider,id){
  return row;
 }
 export function parseMadaraChapters(html,provider,mangaId){
- const $=htmlDocument(html),series=decodePathId(provider,mangaId,'-'),rows=new Map();
+ const $=htmlDocument(html),series=decodePathId(provider,mangaId,'-');
+ $('aside,footer,nav,header,.sidebar,#sidebar,.widget,.serieslist.pop,.related-manga,.recommended-manga').remove();
+ const seriesSlug=series.replace(/^\/+|\/+$/g,'').split('/').at(-1)?.replace(/^\d{5,}-/,'').toLowerCase()||'';
+ const slugTokens=seriesSlug.split('-').filter(t=>t.length>=3);
+ const parsedRows=[];
+ const seenPaths=new Set();
  $(provider.selectors?.chapters||'.wp-manga-chapter a,.chapter-list a,.eplister a,#chapterlist a,.bxcl a,.cl a').each((_,a)=>{
   const anchor=$(a),href=anchor.attr('href');if(!href||href==='#'||anchor.closest('.locked,.premium,.paid,[data-premium="true"]').length||anchor.closest('li').find('.fa-lock,.locked,.chapter-lock').length)return;
   let pathname;try{pathname=ownedPath(provider,href,true);}catch{return;}
-  const modern=provider.chapterPattern&&new RegExp(provider.chapterPattern).test(pathname);if(pathname===series||!modern&&!pathname.startsWith(series.replace(/\/$/,'')+'/'))return;
-  const title=anchor.text().trim();const match=title.match(/(?:chapter|ch\.?|bölüm|الفصل|episode)\s*([0-9]+(?:[.,][0-9]+)?)/i)||title.match(/^([0-9]+(?:[.,][0-9]+)?)(?:\s|$)/)||pathname.replace(/\/$/,'').split('/').at(-1).match(/(?:chapter-|ch-|^)(\d+(?:[._-]\d+)?)$/i);
-  const number=match?Number(match[1].replace(/[,_-]/g,'.')):0;
-  if(!Number.isFinite(number))return;const id=encodePathId(provider,new URL(pathname,provider.website),':');
+  if(seenPaths.has(pathname))return;
+  const inSeriesPath=pathname.startsWith(series.replace(/\/$/,'')+'/');
+  const modern=provider.chapterPattern&&new RegExp(provider.chapterPattern).test(pathname);
+  if(pathname===series||(!inSeriesPath&&!modern))return;
+  if(!inSeriesPath&&modern&&slugTokens.length>=2){
+   const lowerPath=pathname.toLowerCase();
+   const matchedTokens=slugTokens.filter(t=>lowerPath.includes(t)).length;
+   const insidePrimaryList=anchor.closest('#chapterlist,.eplister,.wp-manga-chapter,.chapter-list,.bxcl').length>0;
+   if(!insidePrimaryList&&matchedTokens<Math.min(2,slugTokens.length))return;
+  }
+  seenPaths.add(pathname);
+  const title=anchor.text().replace(/\s+/g,' ').trim();
+  const seasonMatch=title.match(/^(?:season|s|part)\s*(\d+)\b/i);
+  const season=seasonMatch?Number(seasonMatch[1]):null;
+  const cleanTitle=title.replace(/^(?:season|s|part)\s*\d+\s*[-:·•]?\s*/i,'');
+  const match=cleanTitle.match(/(?:chapter|ch\.?|bölüm|الفصل|episode|ep\.?)\s*#?\s*([0-9]+(?:[.,][0-9]+)?)/i)||cleanTitle.match(/^([0-9]+(?:[.,][0-9]+)?)(?:\s|$)/)||pathname.replace(/\/$/,'').split('/').at(-1).match(/(?:chapter-|ch-|^)(\d+(?:[._-]\d+)?)$/i);
+  const number=match?Number(match[1].replace(/[,_-]/g,'.')):(/\bprologue\b/i.test(cleanTitle)?0:NaN);
+  if(!Number.isFinite(number))return;
+  const id=encodePathId(provider,new URL(pathname,provider.website),':');
   const container=anchor.closest('li');const date=container.find('time').attr('datetime')||container.find('[data-datetime]').attr('data-datetime');
-  rows.set(id,{id,mangaId,sourceId:provider.id,title,chapterNumber:number,publishDate:timestamp(date),language:provider.language||'en'});
- });return [...rows.values()].sort((a,b)=>b.chapterNumber-a.chapterNumber||b.publishDate-a.publishDate);
+  parsedRows.push({id,mangaId,sourceId:provider.id,title:title||`Chapter ${number}`,chapterNumber:number,season,publishDate:timestamp(date),language:provider.language||'en'});
+ });
+ // Detect multi-season resets (e.g., Season 1 Ch 1..50 + Season 2 Ch 1..30) and assign cumulative numbering
+ const seasons=new Set(parsedRows.map(r=>r.season).filter(s=>s!==null));
+ const numFreq=new Map();
+ let dupNums=0;
+ for(const r of parsedRows){
+  const k=Math.round(r.chapterNumber*1000);
+  const c=numFreq.get(k)||0;
+  if(c>=1)dupNums++;
+  numFreq.set(k,c+1);
+ }
+ if(seasons.size>=2&&dupNums>=2){
+  const chrono=[...parsedRows].reverse();
+  let offset=0,prevSeason=chrono[0]?.season??null,prevRaw=null,maxAssigned=-1;
+  const used=new Set(),out=[];
+  for(const r of chrono){
+   const seasonChanged=r.season!==null&&prevSeason!==null&&r.season!==prevSeason;
+   const reset=prevRaw!==null&&r.chapterNumber<prevRaw-1&&(seasonChanged||prevRaw-r.chapterNumber>=5||r.chapterNumber<=2);
+   if((seasonChanged&&r.chapterNumber<=(prevRaw??0))||reset){
+    offset=Math.max(0,Math.floor(maxAssigned)+1-r.chapterNumber);
+   }
+   let assigned=Math.round((offset+r.chapterNumber)*1000)/1000;
+   let k=Math.round(assigned*1000);
+   if(used.has(k)){
+    let bump=assigned+0.1;
+    while(used.has(Math.round(bump*1000)))bump=Math.round((bump+0.1)*1000)/1000;
+    assigned=bump;k=Math.round(assigned*1000);
+   }
+   used.add(k);
+   if(assigned>maxAssigned)maxAssigned=assigned;
+   if(r.season!==null)prevSeason=r.season;
+   prevRaw=r.chapterNumber;
+   const {season:_s,...clean}=r;
+   out.push({...clean,chapterNumber:assigned});
+  }
+  return out.sort((a,b)=>b.chapterNumber-a.chapterNumber||b.publishDate-a.publishDate);
+ }
+ // Deduplicate by chapterNumber (preferring first/canonical listing entry)
+ const byNum=new Map();
+ for(const r of parsedRows){
+  const k=Math.round(r.chapterNumber*1000);
+  if(byNum.has(k))continue;
+  const {season:_s,...clean}=r;
+  byNum.set(k,clean);
+ }
+ return [...byNum.values()].sort((a,b)=>b.chapterNumber-a.chapterNumber||b.publishDate-a.publishDate);
 }
 export function parseMadaraPages(html,provider,chapterId){
  const $=htmlDocument(html);const pages=[];

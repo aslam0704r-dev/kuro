@@ -1,13 +1,17 @@
 import {CONTENT_POLICY_VERSION} from '../../client/content-policy.mjs';
 import {withCatalogueDeadline,catalogueSignal} from './deadline.mjs';
 import {sourceError} from './transport.mjs';
+import {providerFor} from './policy.mjs';
+import {requireContentProvider} from './content.mjs';
 
 // One hosted request replaces the browser's rating -> inventory -> chapters ->
 // pages waterfall. All identities, ratings and candidate chapters originate on
 // the server. A pending result contains counts, never reader tickets.
 export function createTitleQualifier({coordinator,clock,content,readable,call,deadlineMs=20000}){
  return async function qualify(provider,id,origin){
-  if(provider!=='mangadex')throw sourceError('This source has no approved reader connection.',409);
+  let p;try{p=providerFor(provider);}catch{throw sourceError('This source has no approved reader connection.',409);}
+  if(!p.readable||!p.adapter)throw sourceError('This source has no approved reader connection.',409);
+  requireContentProvider(p);
   let manga;
   const pending=()=>({ready:false,pending:true,stage:'preparing',policyVersion:CONTENT_POLICY_VERSION,...manga?{manga}:{}});
   try{return await withCatalogueDeadline(async()=>{

@@ -170,11 +170,6 @@
     "id": "aoashimangacom"
   },
   {
-    "line": 35,
-    "name": "AP Comics",
-    "id": "apcomics"
-  },
-  {
     "line": 36,
     "name": "Apenas Uma Fã",
     "id": "apenasumafa"
@@ -183,11 +178,6 @@
     "line": 37,
     "name": "APKOMIK",
     "id": "apkomik"
-  },
-  {
-    "line": 38,
-    "name": "ApollComics",
-    "id": "apollcomics"
   },
   {
     "line": 39,
@@ -218,11 +208,6 @@
     "line": 44,
     "name": "ArazNovel",
     "id": "araznovel"
-  },
-  {
-    "line": 45,
-    "name": "ArbxComix",
-    "id": "arbxcomix"
   },
   {
     "line": 46,
@@ -630,19 +615,9 @@
     "id": "buttsmithy"
   },
   {
-    "line": 127,
-    "name": "Bymichi Scan",
-    "id": "bymichiscan"
-  },
-  {
     "line": 128,
     "name": "C'moA",
     "id": "cmoa"
-  },
-  {
-    "line": 129,
-    "name": "Café com Yaoi",
-    "id": "cafecomyaoi"
   },
   {
     "line": 130,
@@ -723,11 +698,6 @@
     "line": 145,
     "name": "chapmanganato.to",
     "id": "chapmanganatoto"
-  },
-  {
-    "line": 146,
-    "name": "ChoChoX",
-    "id": "chochox"
   },
   {
     "line": 147,
@@ -1015,11 +985,6 @@
     "id": "cubari"
   },
   {
-    "line": 204,
-    "name": "Cucumber Manga",
-    "id": "cucumbermanga"
-  },
-  {
     "line": 205,
     "name": "CulturedWorks",
     "id": "culturedworks"
@@ -1083,11 +1048,6 @@
     "line": 217,
     "name": "Dark Legacy Comics",
     "id": "darklegacycomics"
-  },
-  {
-    "line": 218,
-    "name": "Dark Room Fansub",
-    "id": "darkroomfansub"
   },
   {
     "line": 219,
@@ -1223,11 +1183,6 @@
     "line": 245,
     "name": "DocTruyen5s",
     "id": "doctruyen5s"
-  },
-  {
-    "line": 246,
-    "name": "Dojing.net",
-    "id": "dojingnet"
   },
   {
     "line": 247,
@@ -1368,11 +1323,6 @@
     "line": 274,
     "name": "EternalMangas",
     "id": "eternalmangas"
-  },
-  {
-    "line": 275,
-    "name": "Euphoria Scan",
-    "id": "euphoriascan"
   },
   {
     "line": 276,
@@ -1568,11 +1518,6 @@
     "line": 314,
     "name": "Geass Comics",
     "id": "geasscomics"
-  },
-  {
-    "line": 315,
-    "name": "GEDE Comix",
-    "id": "gedecomix"
   },
   {
     "line": 316,
@@ -1805,11 +1750,6 @@
     "id": "hijalatranslations"
   },
   {
-    "line": 362,
-    "name": "HipercooL",
-    "id": "hipercool"
-  },
-  {
     "line": 363,
     "name": "Hipertoon",
     "id": "hipertoon"
@@ -1833,11 +1773,6 @@
     "line": 367,
     "name": "HizoManga",
     "id": "hizomanga"
-  },
-  {
-    "line": 368,
-    "name": "HM2D",
-    "id": "hm2d"
   },
   {
     "line": 369,
@@ -1963,11 +1898,6 @@
     "line": 393,
     "name": "initialdmanga.com",
     "id": "initialdmangacom"
-  },
-  {
-    "line": 394,
-    "name": "Inkapk",
-    "id": "inkapk"
   },
   {
     "line": 395,
@@ -2153,11 +2083,6 @@
     "line": 431,
     "name": "KamiComic",
     "id": "kamicomic"
-  },
-  {
-    "line": 432,
-    "name": "Kanzenin",
-    "id": "kanzenin"
   },
   {
     "line": 433,
@@ -2350,11 +2275,6 @@
     "id": "komikstation"
   },
   {
-    "line": 471,
-    "name": "Komiktap",
-    "id": "komiktap"
-  },
-  {
     "line": 472,
     "name": "Komiku",
     "id": "komiku"
@@ -2400,19 +2320,9 @@
     "id": "kuaikanmanhua"
   },
   {
-    "line": 481,
-    "name": "KumaPoi",
-    "id": "kumapoi"
-  },
-  {
     "line": 482,
     "name": "Kumaraw",
     "id": "kumaraw"
-  },
-  {
-    "line": 483,
-    "name": "KumoPoi",
-    "id": "kumopoi"
   },
   {
     "line": 484,
@@ -2578,11 +2488,6 @@
     "line": 516,
     "name": "LikeManga",
     "id": "likemanga"
-  },
-  {
-    "line": 517,
-    "name": "Lily Manga",
-    "id": "lilymanga"
   },
   {
     "line": 518,
@@ -3085,11 +2990,6 @@
     "id": "mangacloud"
   },
   {
-    "line": 618,
-    "name": "MangaCrazy",
-    "id": "mangacrazy"
-  },
-  {
     "line": 619,
     "name": "MangaDash",
     "id": "mangadash"
@@ -3155,16 +3055,6 @@
     "id": "mangaflame"
   },
   {
-    "line": 632,
-    "name": "Mangaforfree.com",
-    "id": "mangaforfreecom"
-  },
-  {
-    "line": 633,
-    "name": "MangaForFree.net",
-    "id": "mangaforfreenet"
-  },
-  {
     "line": 634,
     "name": "MangaFox",
     "id": "fanfox"
@@ -3198,16 +3088,6 @@
     "line": 640,
     "name": "MangaGG",
     "id": "mangagg"
-  },
-  {
-    "line": 641,
-    "name": "Mangago",
-    "id": "mangago"
-  },
-  {
-    "line": 642,
-    "name": "MangaGo.fun",
-    "id": "mangagofun"
   },
   {
     "line": 643,
@@ -3535,11 +3415,6 @@
     "id": "mangasushi"
   },
   {
-    "line": 708,
-    "name": "Mangasusu",
-    "id": "mangasusu"
-  },
-  {
     "line": 709,
     "name": "MangaSwat",
     "id": "mangaswat"
@@ -3735,24 +3610,9 @@
     "id": "manhwaden"
   },
   {
-    "line": 748,
-    "name": "ManhwaDesu",
-    "id": "manhwadesu"
-  },
-  {
     "line": 749,
     "name": "ManhwaGet",
     "id": "manhwaget"
-  },
-  {
-    "line": 750,
-    "name": "ManhwaHub",
-    "id": "manhwahub"
-  },
-  {
-    "line": 751,
-    "name": "ManhwaHub.to",
-    "id": "manhwahubto"
   },
   {
     "line": 752,
@@ -3818,11 +3678,6 @@
     "line": 764,
     "name": "Mantraz Scan",
     "id": "mantrazscan"
-  },
-  {
-    "line": 765,
-    "name": "manytoon.com",
-    "id": "manytooncom"
   },
   {
     "line": 766,
@@ -3930,11 +3785,6 @@
     "id": "milasub"
   },
   {
-    "line": 787,
-    "name": "MiMi",
-    "id": "mimi"
-  },
-  {
     "line": 788,
     "name": "Minda Fansub",
     "id": "mindafansub"
@@ -4008,11 +3858,6 @@
     "line": 802,
     "name": "Monte Tai",
     "id": "montetai"
-  },
-  {
-    "line": 803,
-    "name": "Moon Daisy Scans",
-    "id": "moondaisyscans"
   },
   {
     "line": 804,
@@ -4275,11 +4120,6 @@
     "id": "nyxscans"
   },
   {
-    "line": 856,
-    "name": "OctopusManga",
-    "id": "octopusmanga"
-  },
-  {
     "line": 857,
     "name": "Oduto",
     "id": "oduto"
@@ -4390,11 +4230,6 @@
     "id": "orcamanga"
   },
   {
-    "line": 879,
-    "name": "Orchisasia",
-    "id": "orchisasia"
-  },
-  {
     "line": 880,
     "name": "OrckuMangas",
     "id": "orckumangas"
@@ -4433,11 +4268,6 @@
     "line": 887,
     "name": "OSOSEDKI",
     "id": "ososedki"
-  },
-  {
-    "line": 888,
-    "name": "Ota Scans",
-    "id": "otascans"
   },
   {
     "line": 889,
@@ -4505,11 +4335,6 @@
     "id": "parasytemangacom"
   },
   {
-    "line": 902,
-    "name": "Paritehaber",
-    "id": "paritehaber"
-  },
-  {
     "line": 903,
     "name": "PassamaoScan",
     "id": "passamaoscan"
@@ -4533,11 +4358,6 @@
     "line": 907,
     "name": "Pepper&Carrot",
     "id": "peppercarrot"
-  },
-  {
-    "line": 908,
-    "name": "Petrotechsociety",
-    "id": "petrotechsociety"
   },
   {
     "line": 909,
@@ -4608,11 +4428,6 @@
     "line": 922,
     "name": "Point Zero Toons",
     "id": "pointzerotoons"
-  },
-  {
-    "line": 923,
-    "name": "Portal Yaoi",
-    "id": "portalyaoi"
   },
   {
     "line": 924,
@@ -5180,19 +4995,9 @@
     "id": "seinemanga"
   },
   {
-    "line": 1037,
-    "name": "Sekte Komik",
-    "id": "sektekomik"
-  },
-  {
     "line": 1038,
     "name": "Sen Manga",
     "id": "senmanga"
-  },
-  {
-    "line": 1039,
-    "name": "SeraphicDeviltry",
-    "id": "seraphicdeviltry"
   },
   {
     "line": 1040,
@@ -5705,16 +5510,6 @@
     "id": "toonhey"
   },
   {
-    "line": 1142,
-    "name": "Toonily",
-    "id": "toonily"
-  },
-  {
-    "line": 1143,
-    "name": "Toonily.me",
-    "id": "toonilyme"
-  },
-  {
     "line": 1144,
     "name": "Toonizy",
     "id": "toonizy"
@@ -6120,16 +5915,6 @@
     "id": "yakshacomics"
   },
   {
-    "line": 1225,
-    "name": "Yaoihub",
-    "id": "yaoihub"
-  },
-  {
-    "line": 1226,
-    "name": "YaoiScan",
-    "id": "yaoiscan"
-  },
-  {
     "line": 1227,
     "name": "YellowNote",
     "id": "yellownote"
@@ -6193,16 +5978,6 @@
     "line": 1239,
     "name": "Yupmanga",
     "id": "yupmanga"
-  },
-  {
-    "line": 1240,
-    "name": "Yuri Moon Sub",
-    "id": "yurimoonsub"
-  },
-  {
-    "line": 1241,
-    "name": "Yuri-Online",
-    "id": "yurionline"
   },
   {
     "line": 1242,

@@ -1,3 +1,4 @@
+import '../server/ensure-dist.mjs';
 import { readdir, readFile, writeFile, rename, unlink, stat } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';

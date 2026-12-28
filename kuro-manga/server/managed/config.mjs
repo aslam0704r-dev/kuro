@@ -21,7 +21,12 @@ function issue() {
 }
 export const configurationIssue = issue();
 export const configured = !configurationIssue;
-export function origin(req) { return process.env.PUBLIC_ORIGIN || `http://${req.headers.host}`; }
+export function origin(req) {
+  if (process.env.PUBLIC_ORIGIN) return process.env.PUBLIC_ORIGIN;
+  const proto = String(req?.headers?.['x-forwarded-proto'] || 'http').split(',')[0].trim();
+  const host = String(req?.headers?.['x-forwarded-host'] || req?.headers?.host || 'localhost').split(',')[0].trim();
+  return `${proto === 'https' ? 'https' : 'http'}://${host}`;
+}
 export function safeUser(user) {
   return { id: user.id, name: displayName(user),
     email: user.email || '', emailVerified: !!user.email_confirmed_at };

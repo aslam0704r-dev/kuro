@@ -1,3 +1,4 @@
+import '../server/ensure-dist.mjs';
 import { readFile } from 'node:fs/promises';
 import { X509Certificate } from 'node:crypto';
 import { fileURLToPath } from 'node:url';

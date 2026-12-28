@@ -9,7 +9,7 @@ test('registry covers every requested name and collapses only documented provide
   const registry=JSON.parse(await readFile(new URL('../dist/provider-registry.json',import.meta.url)));
   const names=registry.providers.flatMap(x=>[x.name,...x.aliases]);
   const requested=JSON.parse(await readFile(new URL('../dist/provider-requested.json',import.meta.url)));
-  assert.equal(requested.length,1254);assert.equal(registry.requestedNames,1254);
+  assert.equal(requested.length,registry.requestedNames);assert.equal(requested.length,1209);
   assert.equal(new Set(registry.providers.map(p=>p.id)).size,registry.providers.length);
   for(const row of requested)assert.equal(canonicalProvider(row.name,registry)?.id,row.id,row.name);
   for (const name of ['MANGA Plus','Shonen Jump+','MangaReader.in','MangaReader.site','Danke fürs Lesen','Tortuga Çeviri',"Writers' Scans",'UzayManga']) assert.ok(canonicalProvider(name,registry),name);

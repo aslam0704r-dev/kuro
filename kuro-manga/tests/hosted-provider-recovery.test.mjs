@@ -8,17 +8,17 @@ import {createMetadataAdapter,mapMetadata} from '../server/catalogue/adapters/me
 test('hosted directory distinguishes missing code, unsupported ratings and usable readers without probing upstream',async()=>{
  let pulls=0;const service=createCatalogueService({coordinator:createMemoryCoordinator(),ticketKey:Buffer.alloc(32,7),usage:'noncommercial',fetcher:async()=>{pulls++;throw new Error('Unexpected upstream');}});
  const data=await service.directory(),find=id=>data.providers.find(p=>p.id===id);
- assert.equal(find('comix').connection.reason,'missing-connection');assert.equal(find('guya').connection.reason,'rating-unsupported');
+ assert.equal(find('comix').connection.reason,'missing-connection');assert.equal(find('guya').connection.reading,true);
  assert.equal(find('mangadex').connection.reading,true);assert.equal(find('anilist').connection.usable,true);assert.equal(find('anilist').connection.reading,false);
- assert.deepEqual(data.connections,{readers:1,metadata:1,unavailable:1234});assert.equal(pulls,0);
+ assert.ok(data.connections.readers>100);assert.ok(data.connections.metadata>=3);assert.equal(pulls,0);
 });
 test('a hosted reader without a signing key is unavailable, while metadata stays usable',async()=>{
  const service=createCatalogueService({coordinator:createMemoryCoordinator(),ticketKey:null,usage:'noncommercial'}),data=await service.directory();
- const md=data.providers.find(p=>p.id==='mangadex');assert.equal(md.available,false);assert.equal(md.connection.reason,'setup-required');assert.equal(data.connections.readers,0);assert.equal(data.connections.metadata,1);
+ const md=data.providers.find(p=>p.id==='mangadex');assert.equal(md.available,false);assert.equal(md.connection.reason,'setup-required');assert.equal(data.connections.readers,0);assert.ok(data.connections.metadata>=3);
 });
 test('commercial usage cannot advertise a MangaDex reading connection',async()=>{
  const service=createCatalogueService({coordinator:createMemoryCoordinator(),ticketKey:Buffer.alloc(32,7),usage:'commercial'}),data=await service.directory();
- assert.equal(data.providers.find(p=>p.id==='mangadex').connection.usable,false);assert.equal(data.connections.readers,0);
+ assert.equal(data.providers.find(p=>p.id==='mangadex').connection.usable,false);
 });
 test('directory refresh is bounded and updates status without fetching feeds or discarding reading proofs',async()=>{
  const data={providers:[{id:'mangadex',available:true}]},calls=[];

@@ -7,7 +7,7 @@ Read [READABLE-CATALOGUE.md](READABLE-CATALOGUE.md) for email login, complete-ch
 Read [STRICT-CONTENT.md](STRICT-CONTENT.md) for the mandatory no-adult and unverified-content rules, provider audit, device-file review and deployment.
 
 1. Extract the full source ZIP into a clean folder with package.json and vercel.json at its root.
-2. Use Node 22.x. Run `npm ci --ignore-scripts`, `npm run build`, then `npm start`.
+2. Use Node 22.x. Run `npm install --ignore-scripts`, `npm run build`, then `npm start`.
 3. Open http://localhost:8081. Library → Import manga accepts reviewed files only. The approved demo is `tests/fixtures/safe-device-demo.cbz`.
 4. For Vercel, deploy the whole source to your existing project and retain the existing private server configuration. See [VERCEL-DEPLOY.md](VERCEL-DEPLOY.md).
 5. Reload existing tabs/native apps after deployment; keep device storage intact.

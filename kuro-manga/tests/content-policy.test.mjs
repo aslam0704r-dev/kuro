@@ -22,8 +22,8 @@ test('AniList must explicitly return non-adult evidence and complete tag/genre a
  for(const label of ['',' ','\n','\u200b','\u2066']){assert.equal(classifyAniList(ani(false,[{name:label,isAdult:false}])).allowed,false);assert.equal(classifyAniList({...ani(),genres:[label]}).allowed,false);}
 });
 test('unknown and adult providers cannot be enabled by their registry flags',()=>{
- for(const p of [{id:'guya',readable:true,available:true},{id:'asurascans'},{id:'fake',contentWarning:'NSFW'}])assert.notEqual(providerContentPolicy(p).state,'eligible');
- assert.equal(providerContentPolicy({id:'mangadex'}).state,'eligible');assert.equal(providerContentPolicy({id:'anilist'}).state,'eligible');
+ for(const p of [{id:'toonily'},{id:'fake',contentWarning:'NSFW'},{id:'comix',adapter:null}])assert.notEqual(providerContentPolicy(p).state,'eligible');
+ assert.equal(providerContentPolicy({id:'mangadex'}).state,'eligible');assert.equal(providerContentPolicy({id:'anilist'}).state,'eligible');assert.equal(providerContentPolicy({id:'guya',adapter:'guya'}).state,'eligible');
  assert.equal(typeof CONTENT_POLICY_VERSION,'string');
 });
 test('labels normalize unicode and invisible separators without treating ordinary adult characters as explicit',()=>{

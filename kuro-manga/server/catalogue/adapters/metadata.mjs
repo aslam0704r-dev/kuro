@@ -30,20 +30,22 @@ export function createMetadataAdapter(provider,read){return {async call(action,p
  if(!['search','details','latest','popular'].includes(action))throw sourceError('Unsupported metadata operation',400);
  const page=pageNumber(params.page),q=String(params.q||'').trim();let original;
  if(action==='details'){const match=new RegExp('^'+id+'-(\\d{1,14})$').exec(params.id||'');if(!match)throw sourceError('Invalid metadata identity',400);original=Number(match[1]);}
- if(action!=='details'&&!q)return {items:[],notice:'Enter a title to search this metadata provider.'};
+ if(action==='search'&&!q)return {items:[],notice:'Enter a title to search this metadata provider.'};
  if(id==='anilist'){
   const fields=ANILIST_FIELDS;
+  const sort=action==='popular'?'POPULARITY_DESC':action==='latest'?'UPDATED_AT_DESC':'SEARCH_MATCH';
   const query=original?`query($id:Int) { Media(id:$id,type:MANGA,isAdult:false) { ${fields} } }`:
-   `query($q:String,$page:Int) { Page(page:$page,perPage:24) { pageInfo { hasNextPage total } media(type:MANGA,isAdult:false,format_in:[MANGA,ONE_SHOT],search:$q) { ${fields} } } }`;
-  const reply=await read('https://graphql.anilist.co',{json:true,contentEvidence:true,method:'POST',body:JSON.stringify({query,variables:original?{id:original}:{q,page}})});
-  const safeMap=raw=>{const row=mapMetadata(id,raw);return {...row,coverUrl:'/api/catalogue/cover?provider=anilist&id='+row.id,contentApproval:{version:CONTENT_POLICY_VERSION,evidence:'anilist:isAdult=false',checkedAt:reply.kuroContentCheckedAt}};};
+   q?`query($q:String,$page:Int) { Page(page:$page,perPage:24) { pageInfo { hasNextPage total } media(type:MANGA,isAdult:false,format_in:[MANGA,ONE_SHOT],search:$q) { ${fields} } } }`:
+   `query($page:Int) { Page(page:$page,perPage:24) { pageInfo { hasNextPage total } media(type:MANGA,isAdult:false,format_in:[MANGA,ONE_SHOT],sort:[${sort}]) { ${fields} } } }`;
+  const reply=await read('https://graphql.anilist.co',{json:true,contentEvidence:true,method:'POST',body:JSON.stringify({query,variables:original?{id:original}:q?{q,page}:{page}})});
+  const safeMap=raw=>{const row=mapMetadata(id,raw);return {...row,rawCoverUrl:row.coverUrl,coverUrl:row.coverUrl||('/api/catalogue/cover?provider=anilist&id='+row.id),contentApproval:{version:CONTENT_POLICY_VERSION,evidence:'anilist:isAdult=false',checkedAt:reply.kuroContentCheckedAt}};};
   if(reply.errors?.length||!reply.data)throw sourceError('AniList query unavailable');if(original){if(!classifyAniList(reply.data.Media).allowed)throw sourceError(CONTENT_MESSAGE,403);return safeMap(reply.data.Media);}
   const result={items:(reply.data.Page?.media||[]).filter(raw=>classifyAniList(raw).allowed).map(safeMap)};if(reply.data.Page?.pageInfo?.hasNextPage)result.nextPage=page+1;return applyPageFilters(result,params.filters);
  }
  let url;
- if(id==='jikan'){url=new URL(original?'https://api.jikan.moe/v4/manga/'+original+'/full':'https://api.jikan.moe/v4/manga');if(!original){url.searchParams.set('q',q);url.searchParams.set('page',page);url.searchParams.set('limit','24');url.searchParams.set('sfw','true');}}
- if(id==='shikimori'){url=new URL(original?'https://shikimori.io/api/mangas/'+original:'https://shikimori.io/api/mangas');if(!original){url.searchParams.set('search',q);url.searchParams.set('page',page);url.searchParams.set('limit','24');}}
- if(id==='mangabaka'){url=new URL(original?'https://api.mangabaka.org/v2/series/'+original:'https://api.mangabaka.org/v2/series/search');if(!original){url.searchParams.set('q',q);url.searchParams.set('page',page);url.searchParams.set('content_rating','safe');}}
+ if(id==='jikan'){url=new URL(original?'https://api.jikan.moe/v4/manga/'+original+'/full':'https://api.jikan.moe/v4/manga');if(!original){if(q)url.searchParams.set('q',q);else{url.searchParams.set('order_by',action==='popular'?'members':'start_date');url.searchParams.set('sort','desc');}url.searchParams.set('page',page);url.searchParams.set('limit','24');url.searchParams.set('sfw','true');}}
+ if(id==='shikimori'){url=new URL(original?'https://shikimori.io/api/mangas/'+original:'https://shikimori.io/api/mangas');if(!original){if(q)url.searchParams.set('search',q);else url.searchParams.set('order',action==='popular'?'popularity':'aired_on');url.searchParams.set('page',page);url.searchParams.set('limit','24');}}
+ if(id==='mangabaka'){url=new URL(original?'https://api.mangabaka.org/v2/series/'+original:'https://api.mangabaka.org/v2/series/search');if(!original){url.searchParams.set('q',q||'a');url.searchParams.set('page',page);url.searchParams.set('content_rating','safe');}}
  if(!url)throw sourceError('Unknown metadata provider',400);const reply=await read(url.href,{json:true});
  if(original)return mapMetadata(id,reply.data||reply);
  const rows=id==='shikimori'?reply:reply.data;if(!Array.isArray(rows))throw sourceError('Invalid metadata response');const result={items:rows.map(x=>mapMetadata(id,x))};

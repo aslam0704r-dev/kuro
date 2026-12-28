@@ -1,6 +1,9 @@
 node_modules/
 private-data/
 tests/
+.aistudio/
+.cache/
+.git/
 .env*
 *.sqlite*
 *.key

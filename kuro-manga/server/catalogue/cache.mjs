@@ -16,6 +16,7 @@ export function createMemoryCoordinator(clock=Date.now){
   async get(key){const row=rows.get(key);if(!row||row.expires<=clock()){rows.delete(key);return null;}return structuredClone(row.value);},
   async getMany(keys){return Promise.all(keys.map(key=>this.get(key)));},
   async set(key,value,ttl){prune(rows);if(!rows.has(key)&&rows.size>=2000)rows.delete(rows.keys().next().value);rows.set(key,{value:structuredClone(value),expires:clock()+ttl});},
+  clear(){rows.clear();},
   async budget(key,limit,ttl){prune(budgets);const row=budgets.get(key);if(!row){if(budgets.size>=4000)return false;budgets.set(key,{value:1,expires:clock()+ttl});return true;}return ++row.value<=limit;},
   async lock(key,task){const old=locks.get(key)||Promise.resolve();const current=old.catch(()=>{}).then(task);locks.set(key,current);try{return await current;}finally{if(locks.get(key)===current)locks.delete(key);}},
  };
@@ -67,7 +68,7 @@ export function createRedisCoordinator(url,token,prefix='kuro:catalogue:v1'){
  };
 }
 export function createCatalogueCache(coordinator,clock=Date.now){
- const inflight=new Map(),local=new Map();let localBytes=0;
+ const inflight=new Map(),local=new Map();let localBytes=0,forceRefresh=false;
  // Reuse fresh immutable upstream/operation results inside a warm function.
  // Inventory and revocation markers always bypass this cache. Never extend a
  // shared row's original expiry or retain stale content-rating evidence.
@@ -78,12 +79,17 @@ export function createCatalogueCache(coordinator,clock=Date.now){
   while(local.size&&(local.size>=240||localBytes+bytes>4*1024*1024)){const name=local.keys().next().value;localBytes-=local.get(name).bytes;local.delete(name);}
   local.set(key,{row:structuredClone(row),bytes});localBytes+=bytes;
  }
- async function load(key,ttl,task){
-  const hit=local.get(key);if(hit?.row.expires>clock())return {...structuredClone(hit.row),stale:false};
-  const cached=await coordinator.get('data:'+key);if(cached&&cached.expires>clock()){remember(key,cached);return {...cached,stale:false};}
-  return coordinator.lock(key,async()=>{
+ async function load(key,ttl,task,bypass=false){
+  const skipCache=forceRefresh||bypass;
+  if(!skipCache){
+   const hit=local.get(key);if(hit?.row.expires>clock())return {...structuredClone(hit.row),stale:false};
    const cached=await coordinator.get('data:'+key);if(cached&&cached.expires>clock()){remember(key,cached);return {...cached,stale:false};}
-   const negative=await coordinator.get('failure:'+key);if(negative)throw sourceError(negative.message,negative.status,negative.retryAfter);
+  }
+  return coordinator.lock(key,async()=>{
+   if(!skipCache){
+    const cached=await coordinator.get('data:'+key);if(cached&&cached.expires>clock()){remember(key,cached);return {...cached,stale:false};}
+    const negative=await coordinator.get('failure:'+key);if(negative)throw sourceError(negative.message,negative.status,negative.retryAfter);
+   }
    try{const value=await task();const row={value,checkedAt:clock(),expires:clock()+ttl};
     // Large HTML inputs can be parsed into a small catalogue result without
     // turning the shared cache into storage for entire remote sites.
@@ -95,6 +101,10 @@ export function createCatalogueCache(coordinator,clock=Date.now){
    }
   });
  }
- return {getOrLoad(key,ttl,task){const scope=catalogueSignal()||null,bucket=inflight.get(scope)||new Map();inflight.set(scope,bucket);
-  if(bucket.has(key))return bucket.get(key);const running=load(key,ttl,task).finally(()=>{bucket.delete(key);if(!bucket.size&&inflight.get(scope)===bucket)inflight.delete(scope);});bucket.set(key,running);return running;}};
+ return {
+  clear(){local.clear();localBytes=0;coordinator.clear?.();},
+  setForceRefresh(value){forceRefresh=Boolean(value);},
+  getOrLoad(key,ttl,task,{fresh=false}={}){const scope=catalogueSignal()||null,bucket=inflight.get(scope)||new Map();inflight.set(scope,bucket);
+  const flightKey=fresh?key+':fresh':key;
+  if(bucket.has(flightKey))return bucket.get(flightKey);const running=load(key,ttl,task,Boolean(fresh)).finally(()=>{bucket.delete(flightKey);if(!bucket.size&&inflight.get(scope)===bucket)inflight.delete(scope);});bucket.set(flightKey,running);return running;}};
 }

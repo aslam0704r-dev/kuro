@@ -1,4 +1,4 @@
-﻿package: name='app.kuro.manga' versionCode='390' versionName='3.9.0' platformBuildVersionName='16' platformBuildVersionCode='36' compileSdkVersion='36' compileSdkVersionCodename='16'
+package: name='app.kuro.manga' versionCode='390' versionName='3.9.0' platformBuildVersionName='16' platformBuildVersionCode='36' compileSdkVersion='36' compileSdkVersionCodename='16'
 sdkVersion:'29'
 targetSdkVersion:'36'
 uses-permission: name='app.kuro.manga.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION'

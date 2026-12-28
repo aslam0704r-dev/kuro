@@ -1,9 +1,9 @@
 import {prepareImport} from './importer.mjs';
 import {importError,cleanTitle} from './model.mjs';
 const accept='.cbz,.zip,.cbr,.rar,.cb7,.7z,.cbt,.tar,.tgz,.tar.gz,.tar.bz2,.tar.xz,.epub,.pdf,.jpg,.jpeg,.png,.webp,.gif,.bmp,.avif';
-export function libraryExtension(React,Original,runtime){
+export function libraryExtension(React,Original,runtime,offline,core){
  const h=React.createElement;
- const size=n=>n<1024*1024?(n/1024).toFixed(0)+' KiB':(n/1024/1024).toFixed(1)+' MiB';
+ const size=n=>n<1024*1024?Math.max(1,Math.round(n/1024))+' KiB':(n/1024/1024).toFixed(1)+' MiB';
  function ImportDialog({onClose}){
   React.useSyncExternalStore(runtime.subscribe,runtime.getSnapshot);
   const ref=React.useRef(),fileRef=React.useRef(),folderRef=React.useRef(),controller=React.useRef();
@@ -58,10 +58,246 @@ export function libraryExtension(React,Original,runtime){
   );
  }
  function Controls(){
-  React.useSyncExternalStore(runtime.subscribe,runtime.getSnapshot);const [open,setOpen]=React.useState(false);
-  return h('div',{className:'kuro-local-toolbar',id:'kuro-local-toolbar'},h('button',{type:'button',className:'kuro-local-import-button',onClick:()=>setOpen(true)},h('span',{'aria-hidden':true},'＋'),'Import manga'),
-   runtime.books.length?h('button',{type:'button',className:'kuro-local-files-button',onClick:()=>setOpen(true)},'Device files · '+runtime.books.length):h('span',{className:'kuro-local-device-caption'},'Reviewed files only'),
-   open?h(ImportDialog,{onClose:()=>setOpen(false)}):null);
+  React.useSyncExternalStore(runtime.subscribe,runtime.getSnapshot);
+  if(offline)React.useSyncExternalStore(offline.subscribe,offline.getSnapshot);
+  const [open,setOpen]=React.useState(false);
+  const [showOffline,setShowOffline]=React.useState(true);
+  const [downloadingSample,setDownloadingSample]=React.useState(false);
+  const [sampleError,setSampleError]=React.useState('');
+  const [repairState,setRepairState]=React.useState(()=>core?.getProviderRepairState?.()||{repairing:false,repairedProviders:13,repairedSeries:0,lastRepairedAt:0});
+  const stats=offline?offline.getStats():{chapterCount:0,seriesCount:0,formattedSize:'0 KiB',isOffline:false,manualOfflineMode:false};
+  const downloadedChapters=offline?offline.listDownloadedChapters():[];
+
+  React.useEffect(()=>{
+   if(typeof window==='undefined')return;
+   const onRepairUpdate=e=>{
+    setRepairState(e?.detail||core?.getProviderRepairState?.()||{repairing:false,repairedProviders:13,repairedSeries:0,lastRepairedAt:Date.now()});
+   };
+   window.addEventListener('kuro:provider-repair-updated',onRepairUpdate);
+   return()=>window.removeEventListener('kuro:provider-repair-updated',onRepairUpdate);
+  },[]);
+
+  const handleToggleOffline=()=>{
+   if(!offline)return;
+   offline.setOfflineMode(!stats.manualOfflineMode);
+  };
+
+  const handleRefreshFix=async()=>{
+   if(!core?.repairAndRefreshProviders||repairState.repairing)return;
+   setRepairState(prev=>({...prev,repairing:true}));
+   try{
+    const next=await core.repairAndRefreshProviders({reason:'library-button'});
+    setRepairState(next);
+   }catch{
+    setRepairState(prev=>({...prev,repairing:false}));
+   }
+  };
+
+  const handleQuickDownload=async()=>{
+   if(!core?.downloadQuickOfflineChapter||downloadingSample)return;
+   setDownloadingSample(true);
+   setSampleError('');
+   try{
+    await core.downloadQuickOfflineChapter();
+    setShowOffline(true);
+   }catch(e){
+    setSampleError(e?.message||'Could not download chapter right now.');
+   }finally{
+    setDownloadingSample(false);
+   }
+  };
+
+  return h('div',{style:{display:'flex',flexDirection:'column',gap:'12px',width:'100%'}},
+   h('div',{className:'kuro-local-toolbar',id:'kuro-local-toolbar',style:{display:'flex',flexWrap:'wrap',alignItems:'center',gap:'8px'}},
+    h('button',{type:'button',className:'kuro-local-import-button',onClick:()=>setOpen(true)},h('span',{'aria-hidden':true},'＋'),'Import manga'),
+    runtime.books.length?h('button',{type:'button',className:'kuro-local-files-button',onClick:()=>setOpen(true)},'Device files · '+runtime.books.length):null,
+    h('button',{
+     type:'button',
+     'data-testid':'kuro-library-refresh-fix-btn',
+     disabled:Boolean(repairState.repairing),
+     onClick:handleRefreshFix,
+     style:{
+      minHeight:'38px',
+      padding:'6px 14px',
+      borderRadius:'10px',
+      border:'1px solid #F0B77B',
+      background:repairState.repairing?'rgba(240, 183, 123, 0.2)':'linear-gradient(135deg, rgba(240, 183, 123, 0.24), rgba(240, 183, 123, 0.08))',
+      color:'#F4EFE6',
+      fontSize:'12px',
+      fontWeight:800,
+      cursor:repairState.repairing?'wait':'pointer',
+      whiteSpace:'nowrap'
+     }
+    },repairState.repairing?'Fixing Missing Provider Data…':`Refresh & Fix Missing Data · ${repairState.repairedProviders||13}/13 Ready`),
+    offline?h('button',{
+     type:'button',
+     'data-testid':'kuro-offline-mode-toggle',
+     'aria-pressed':String(Boolean(stats.isOffline)),
+     onClick:handleToggleOffline,
+     style:{
+      minHeight:'38px',
+      padding:'6px 14px',
+      borderRadius:'10px',
+      border:stats.isOffline?'1px solid #34D399':'1px solid rgba(240, 183, 123, 0.3)',
+      background:stats.isOffline?'rgba(16, 66, 58, 0.72)':'rgba(24, 21, 18, 0.9)',
+      color:stats.isOffline?'#6EE7B7':'#F4EFE6',
+      fontSize:'12px',
+      fontWeight:700,
+      cursor:'pointer',
+      whiteSpace:'nowrap'
+     }
+    },stats.isOffline?'Offline Mode: ON':'Offline Mode: OFF'):null,
+    offline?h('button',{
+     type:'button',
+     'data-testid':'kuro-library-offline-btn',
+     onClick:()=>setShowOffline(v=>!v),
+     style:{
+      minHeight:'38px',
+      padding:'6px 14px',
+      borderRadius:'10px',
+      border:'1px solid rgba(240, 183, 123, 0.28)',
+      background:'rgba(24, 21, 18, 0.85)',
+      color:'#F0B77B',
+      fontSize:'12px',
+      fontWeight:700,
+      cursor:'pointer',
+      whiteSpace:'nowrap'
+     }
+    },`Offline Cache · ${stats.chapterCount} ch (${stats.formattedSize})`):null,
+    open?h(ImportDialog,{onClose:()=>setOpen(false)}):null
+   ),
+   offline&&showOffline?h('section',{
+    'data-testid':'kuro-library-offline-section',
+    'aria-label':'Offline chapters cached in IndexedDB',
+    style:{
+     padding:'16px',
+     borderRadius:'16px',
+     background:'linear-gradient(145deg, rgba(24, 20, 17, 0.96) 0%, rgba(15, 13, 11, 0.98) 100%)',
+     border:stats.isOffline?'1px solid rgba(52, 211, 153, 0.45)':'1px solid rgba(240, 183, 123, 0.24)',
+     display:'flex',
+     flexDirection:'column',
+     gap:'12px'
+    }
+   },
+    h('div',{style:{display:'flex',flexWrap:'wrap',alignItems:'center',justifyContent:'space-between',gap:'10px'}},
+     h('div',{style:{display:'flex',flexDirection:'column',gap:'3px'}},
+      h('span',{style:{fontSize:'11px',fontWeight:800,letterSpacing:'1.2px',color:stats.isOffline?'#34D399':'#F0B77B',textTransform:'uppercase'}},
+       stats.isOffline?'OFFLINE MODE ACTIVE · SERVING FROM INDEXEDDB':'OFFLINE CHAPTER CACHE · INDEXEDDB STORAGE'
+      ),
+      h('span',{style:{fontSize:'12px',color:'#B6A997'}},
+       `${stats.chapterCount} downloaded ${stats.chapterCount===1?'chapter':'chapters'} across ${stats.seriesCount} ${stats.seriesCount===1?'series':'series'} · ${stats.formattedSize} stored in IndexedDB`
+      )
+     ),
+     h('div',{style:{display:'flex',alignItems:'center',gap:'8px',flexWrap:'wrap'}},
+      h('button',{
+       type:'button',
+       'data-testid':'kuro-offline-quick-download',
+       disabled:downloadingSample,
+       onClick:handleQuickDownload,
+       style:{
+        minHeight:'36px',
+        padding:'6px 14px',
+        borderRadius:'9px',
+        border:'1px solid #F0B77B',
+        background:downloadingSample?'rgba(240,183,123,0.18)':'#F0B77B',
+        color:downloadingSample?'#F0B77B':'#17130E',
+        fontSize:'12px',
+        fontWeight:800,
+        cursor:downloadingSample?'wait':'pointer',
+        whiteSpace:'nowrap'
+       }
+      },downloadingSample?'Caching to IndexedDB…':'Download Next Chapter Offline'),
+      downloadedChapters.length>0?h('button',{
+       type:'button',
+       'data-testid':'kuro-offline-clear-all',
+       onClick:()=>offline.clearAll(),
+       style:{
+        minHeight:'36px',
+        padding:'6px 12px',
+        borderRadius:'9px',
+        border:'1px solid rgba(244, 63, 94, 0.35)',
+        background:'rgba(244, 63, 94, 0.1)',
+        color:'#FDA4AF',
+        fontSize:'11px',
+        fontWeight:700,
+        cursor:'pointer',
+        whiteSpace:'nowrap'
+       }
+      },'Clear Offline Cache'):null
+     )
+    ),
+    sampleError?h('p',{role:'alert',style:{margin:0,fontSize:'12px',color:'#FDA4AF'}},sampleError):null,
+    downloadedChapters.length===0?h('p',{
+     'data-testid':'kuro-offline-empty-state',
+     style:{margin:0,fontSize:'12px',color:'#9F9383',lineHeight:1.5}
+    },'No chapters cached in IndexedDB yet. Open any series and tap "Download" next to a chapter, or click "Download Next Chapter Offline" above to cache a chapter for reading without internet.'):
+    h('div',{
+     'data-testid':'kuro-offline-chapter-list',
+     style:{display:'flex',flexDirection:'column',gap:'8px'}
+    },
+     ...downloadedChapters.map(ch=>h('div',{
+      key:ch.id,
+      'data-testid':'kuro-offline-chapter-item',
+      style:{
+       display:'flex',
+       alignItems:'center',
+       justifyContent:'space-between',
+       gap:'12px',
+       padding:'10px 14px',
+       borderRadius:'12px',
+       background:'rgba(255,255,255,0.03)',
+       border:'1px solid rgba(255,255,255,0.08)',
+       flexWrap:'wrap'
+      }
+     },
+      h('div',{style:{display:'flex',flexDirection:'column',gap:'2px',minWidth:'180px',flex:1}},
+       h('span',{style:{fontSize:'13px',fontWeight:700,color:'#F4EFE6'}},ch.mangaTitle||'Series'),
+       h('span',{style:{fontSize:'11px',color:'#B6A997'}},
+        `${ch.title||'Chapter '+ch.chapterNumber} · ${ch.pageCount} pages · ${size(ch.sizeBytes||0)} · IndexedDB`
+       )
+      ),
+      h('div',{style:{display:'flex',alignItems:'center',gap:'8px'}},
+       h('button',{
+        type:'button',
+        'data-testid':'kuro-offline-read-btn',
+        'aria-label':`Read ${ch.mangaTitle||'Series'} ${ch.title||'Chapter '+ch.chapterNumber} offline`,
+        onClick:()=>core?.openOfflineChapter?.(ch),
+        style:{
+         minHeight:'34px',
+         padding:'5px 12px',
+         borderRadius:'8px',
+         border:'1px solid rgba(52, 211, 153, 0.5)',
+         background:'rgba(16, 66, 58, 0.65)',
+         color:'#6EE7B7',
+         fontSize:'11px',
+         fontWeight:800,
+         cursor:'pointer',
+         whiteSpace:'nowrap'
+        }
+       },'Read Offline'),
+       h('button',{
+        type:'button',
+        'data-testid':'kuro-offline-remove-btn',
+        'aria-label':`Remove offline copy of ${ch.mangaTitle||'Series'} ${ch.title||'Chapter '+ch.chapterNumber}`,
+        onClick:()=>offline.removeChapter(ch.id),
+        style:{
+         minHeight:'34px',
+         padding:'5px 10px',
+         borderRadius:'8px',
+         border:'1px solid rgba(255,255,255,0.14)',
+         background:'rgba(255,255,255,0.04)',
+         color:'#D6C7B2',
+         fontSize:'11px',
+         fontWeight:600,
+         cursor:'pointer',
+         whiteSpace:'nowrap'
+        }
+       },'Remove')
+      )
+     ))
+    )
+   ):null
+  );
  }
  return function LibraryWithImport(props){
   const tree=Original(props);if(!React.isValidElement(tree))return tree;

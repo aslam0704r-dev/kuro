@@ -1,5 +1,6 @@
 import { createRefreshController, isPublicQuery } from './catalogue-runtime.mjs';
 import { mountProviderDirectory } from './provider-directory.js';
+const HOURLY_SYNC_INTERVAL_MS = 3600000;
 async function jsonFetch(path){const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),12000);try{const response=await fetch(path,{credentials:'same-origin',signal:controller.signal,cache:'no-cache'});const data=await response.json();if(!response.ok)throw new Error('Provider service unavailable');return data;}finally{clearTimeout(timer);}}
 async function boot(){
  if(document.readyState==='loading')await new Promise(resolve=>document.addEventListener('DOMContentLoaded',resolve,{once:true}));
@@ -14,9 +15,23 @@ async function boot(){
   window.__r(861).clearHttpCache();core.notify();
   await queryClient.invalidateQueries({predicate:query=>isPublicQuery(query.queryKey),refetchType:'active'});bridge.lastRefreshAt=Date.now();window.dispatchEvent(new Event('kuro:catalogue-refreshed'));
  }});
- bridge=window.KuroCatalogue={ready:true,registry,manager:core.manager,store:core.store,core,refresh:()=>refresh.run(true),lastRefreshAt:0,get lastCheck(){return core.lastCheck;}};
+ const hourlySync=createRefreshController({isVisible:()=>!document.hidden,intervalMs:HOURLY_SYNC_INTERVAL_MS,minMs:HOURLY_SYNC_INTERVAL_MS,onRefresh:async()=>{
+  window.__r(861).clearHttpCache();
+  const report=await core.syncAllProvidersAndChapters?.({force:true});
+  await queryClient.invalidateQueries({predicate:query=>isPublicQuery(query.queryKey),refetchType:'active'});
+  bridge.lastHourlySyncAt=report?.lastSyncedAt||Date.now();
+  window.dispatchEvent(new Event('kuro:catalogue-refreshed'));
+ }});
+ bridge=window.KuroCatalogue={ready:true,registry,manager:core.manager,store:core.store,core,hourlyIntervalMs:HOURLY_SYNC_INTERVAL_MS,refresh:()=>refresh.run(true),syncHourly:(force=true)=>core.syncAllProvidersAndChapters?.({force}),getHourlySyncState:()=>core.getHourlySyncState?.(),lastRefreshAt:0,lastHourlySyncAt:core.getHourlySyncState?.()?.lastSyncedAt||0,get lastCheck(){return core.lastCheck;}};
  mountProviderDirectory(bridge);core.replayCredits();
- window.addEventListener('online',()=>refresh.run(true).catch(()=>{}));document.addEventListener('visibilitychange',()=>{if(!document.hidden){core.resume();refresh.run(true).catch(()=>{});}});
- setInterval(()=>refresh.run().catch(()=>{}),60000);window.dispatchEvent(new Event('kuro:catalogue-ready'));
+ window.addEventListener('kuro:hourly-sync-updated',()=>{
+  window.__r(861).clearHttpCache();
+  queryClient.invalidateQueries({predicate:query=>isPublicQuery(query.queryKey),refetchType:'active'}).catch(()=>{});
+ });
+ window.addEventListener('online',()=>{refresh.run(true).catch(()=>{});hourlySync.run().catch(()=>{});});
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden){core.resume();refresh.run(true).catch(()=>{});hourlySync.run().catch(()=>{});}});
+ setInterval(()=>{refresh.run().catch(()=>{});hourlySync.run().catch(()=>{});},60000);
+ setInterval(()=>{core.syncAllProvidersAndChapters?.({force:true}).catch(()=>{});},HOURLY_SYNC_INTERVAL_MS);
+ window.dispatchEvent(new Event('kuro:catalogue-ready'));
 }
 boot().catch(()=>{window.KuroCatalogue={ready:false,error:'Provider controls could not load. Reload KURO.'};});

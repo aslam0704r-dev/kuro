@@ -17,12 +17,19 @@ export function createGuyaAdapter(provider,read){
   }
   if(action==='details'){const slug=seriesId(params.id);const row=await details(slug);return map(provider,row.title||slug,{...row,slug});}
   if(action==='chapters'){
-   const slug=seriesId(params.id),row=await details(slug);const chapters=[];
+   const slug=seriesId(params.id),row=await details(slug);const byNumber=new Map();
    for(const [number,ch]of Object.entries(row.chapters||{})){if(!/^\d+(?:\.\d+)?$/.test(number))continue;
+    const num=Number(number);
+    const key=Math.round(num*1000);
+    let best=null;
     for(const [group,files]of Object.entries(ch.groups||{})){if(!/^\d+$/.test(group)||!Array.isArray(files)||!files.length)continue;
-     chapters.push({id:'guya:'+slug+'~'+number+'~'+group,mangaId:params.id,sourceId:'guya',title:strip(ch.title),chapterNumber:Number(number),
-      publishDate:Number.isFinite(Number(ch.release_date?.[group]))?Number(ch.release_date[group])*1000:0,volumeNumber:Number(ch.volume)||undefined,language:'en',pages:files.length,group:row.groups?.[group]});}
-   }return chapters.sort((a,b)=>b.chapterNumber-a.chapterNumber||b.publishDate-a.publishDate);
+     const pubDate=Number.isFinite(Number(ch.release_date?.[group]))?Number(ch.release_date[group])*1000:0;
+     const cand={id:'guya:'+slug+'~'+number+'~'+group,mangaId:params.id,sourceId:'guya',title:strip(ch.title)||('Chapter '+num),chapterNumber:num,
+      publishDate:pubDate,volumeNumber:Number(ch.volume)||undefined,language:'en',pages:files.length,group:row.groups?.[group]};
+     if(!best||cand.pages>best.pages||(cand.pages===best.pages&&cand.publishDate>best.publishDate))best=cand;
+    }
+    if(best&&!byNumber.has(key))byNumber.set(key,best);
+   }return [...byNumber.values()].sort((a,b)=>b.chapterNumber-a.chapterNumber||b.publishDate-a.publishDate);
   }
   if(action==='pages'){
    const match=/^guya:([a-zA-Z0-9_-]{1,200})~(\d+(?:\.\d+)?)~(\d+)$/.exec(params.id||'');if(!match)throw sourceError('Invalid Guya chapter',400);

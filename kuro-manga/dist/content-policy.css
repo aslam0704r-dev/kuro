@@ -1,1 +1,399 @@
-.kuro-content-state{display:flex;flex:1;flex-direction:column;align-items:center;justify-content:center;min-height:60vh;padding:32px 24px;background:#0b0c10;color:#eeece8;text-align:center;font-family:system-ui,sans-serif;box-sizing:border-box}.kuro-content-state>span{font-size:11px;letter-spacing:.25em;color:#ddb879}.kuro-content-state h1{font-size:clamp(24px,5vw,36px);font-weight:500;margin:22px 0 12px}.kuro-content-state p{max-width:470px;font-size:14px;line-height:1.7;color:#c0c2c9}.kuro-content-state button{margin-top:22px;padding:12px 22px;border:1px solid #766347;background:#211d17;border-radius:8px;color:#f4e3c4;cursor:pointer;font:inherit}.kuro-content-state button:focus-visible{outline:2px solid #ddb879;outline-offset:4px}.kuro-content-notice{max-width:780px;font:12px/1.65 system-ui,sans-serif;color:#c6b794;margin:10px 0 16px;padding:10px 14px;border-left:2px solid #9a7950;background:#cba66a09;text-wrap:pretty}
+.kuro-content-state{display:flex;flex:1;flex-direction:column;align-items:center;justify-content:center;min-height:60vh;padding:32px 24px;background:#0b0c10;color:#eeece8;text-align:center;font-family:system-ui,sans-serif;box-sizing:border-box}.kuro-content-state>span{font-size:11px;letter-spacing:.25em;color:#ddb879}.kuro-content-state h1{font-size:clamp(24px,5vw,36px);font-weight:500;margin:22px 0 12px}.kuro-content-state p{max-width:470px;font-size:14px;font-height:1.7;line-height:1.7;color:#c0c2c9}.kuro-content-state button{margin-top:22px;padding:12px 22px;border:1px solid #766347;background:#211d17;border-radius:8px;color:#f4e3c4;cursor:pointer;font:inherit}.kuro-content-state button:focus-visible{outline:2px solid #ddb879;outline-offset:4px}.kuro-content-notice{max-width:780px;font:12px/1.65 system-ui,sans-serif;color:#c6b794;margin:10px 0 16px;padding:10px 14px;border-left:2px solid #9a7950;background:#cba66a09;text-wrap:pretty}
+
+/* === KURO HIGH-FPS EDITORIAL & MOTION GRAPHICS UI SYSTEM === */
+:root {
+  --kuro-amber: #F0B77B;
+  --kuro-amber-soft: rgba(240, 183, 123, 0.18);
+  --kuro-amber-glow: rgba(240, 183, 123, 0.38);
+  --kuro-crimson: #E11D48;
+  --kuro-obsidian: #09090B;
+  --kuro-surface: #121216;
+  --kuro-ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Custom Sleek Dark Scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: rgba(9, 9, 11, 0.6);
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(240, 183, 123, 0.24);
+  border-radius: 999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(240, 183, 123, 0.48);
+}
+
+/* Top Brand Header & Navigation Actions */
+[data-testid="home-brand-header"] {
+  background-color: rgba(9, 9, 11, 0.88);
+  border-bottom: 1px solid rgba(240, 183, 123, 0.14);
+  box-shadow: 0 8px 24px -12px rgba(0, 0, 0, 0.65);
+}
+
+[data-testid="home-brand-header"] [role="button"] {
+  transition: transform 160ms var(--kuro-ease-out), border-color 160ms ease, background-color 160ms ease !important;
+}
+
+[data-testid="home-brand-header"] [role="button"]:hover {
+  transform: translate3d(0, -1.5px, 0) !important;
+  border-color: rgba(240, 183, 123, 0.78) !important;
+  background-color: rgba(30, 24, 18, 0.92) !important;
+}
+
+/* Hero Spotlight Stage & Motion Graphics HUD */
+.kuro-spotlight-stage {
+  position: relative;
+  overflow: hidden;
+}
+
+.kuro-spotlight-stage::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(
+    520px circle at 68% 36%,
+    rgba(240, 183, 123, 0.14) 0%,
+    rgba(225, 29, 72, 0.04) 42%,
+    transparent 74%
+  );
+  z-index: 2;
+}
+
+[data-testid="cinema-scene"] {
+  position: relative;
+  box-shadow: inset 0 -64px 88px -28px #09090b;
+}
+
+.kuro-motion-hud {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 3;
+  overflow: hidden;
+}
+
+.kuro-hud-reticle {
+  position: absolute;
+  top: 72px;
+  right: 36px;
+  width: 240px;
+  height: 240px;
+  opacity: 0.42;
+  pointer-events: none;
+  transition: transform 480ms var(--kuro-ease-out), opacity 300ms ease;
+}
+
+.kuro-spotlight-stage:hover .kuro-hud-reticle {
+  transform: rotate(15deg) scale(1.04);
+  opacity: 0.56;
+}
+
+@media (max-width: 640px) {
+  .kuro-hud-reticle {
+    width: 150px;
+    height: 150px;
+    top: 84px;
+    right: 14px;
+    opacity: 0.28;
+  }
+}
+
+.kuro-hud-corner {
+  position: absolute;
+  width: 18px;
+  height: 18px;
+  border-color: rgba(240, 183, 123, 0.34);
+  pointer-events: none;
+}
+
+.kuro-hud-corner--tl {
+  top: 88px;
+  left: 20px;
+  border-top: 1.5px solid rgba(240, 183, 123, 0.4);
+  border-left: 1.5px solid rgba(240, 183, 123, 0.4);
+}
+
+.kuro-hud-corner--tr {
+  top: 88px;
+  right: 20px;
+  border-top: 1.5px solid rgba(240, 183, 123, 0.4);
+  border-right: 1.5px solid rgba(240, 183, 123, 0.4);
+}
+
+.kuro-hud-telemetry {
+  position: absolute;
+  top: 132px;
+  left: 24px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  z-index: 4;
+  pointer-events: none;
+}
+
+@media (min-width: 900px) {
+  .kuro-hud-telemetry {
+    left: 54px;
+    top: 136px;
+  }
+}
+
+.kuro-telemetry-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(12, 11, 9, 0.85);
+  border: 1px solid rgba(240, 183, 123, 0.28);
+  color: #F4EFE6;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 1.4px;
+  text-transform: uppercase;
+}
+
+.kuro-telemetry-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: #F0B77B;
+}
+
+/* Spotlight CTA Button Polish */
+[data-testid="premium-hero-content"] [role="button"] {
+  box-shadow: 0 12px 28px -8px rgba(240, 183, 123, 0.4), 0 0 0 1px rgba(255, 244, 224, 0.32) inset !important;
+  transition: transform 160ms var(--kuro-ease-out), box-shadow 160ms var(--kuro-ease-out) !important;
+}
+
+[data-testid="premium-hero-content"] [role="button"]:hover {
+  transform: translate3d(0, -2px, 0) scale(1.02) !important;
+  box-shadow: 0 16px 34px -6px rgba(240, 183, 123, 0.56), 0 0 0 1px rgba(255, 244, 224, 0.52) inset !important;
+}
+
+/* SceneRail Progress Indicator & Thumbnail Hover */
+.kuro-scene-rail-wrap {
+  position: relative;
+}
+
+.kuro-rail-progress-track {
+  height: 2px;
+  width: 100%;
+  background: rgba(240, 183, 123, 0.14);
+  overflow: hidden;
+  position: relative;
+}
+
+.kuro-rail-progress-fill {
+  height: 100%;
+  width: 100%;
+  background: linear-gradient(90deg, rgba(240, 183, 123, 0.2) 0%, #F0B77B 65%, rgba(240, 183, 123, 0.2) 100%);
+}
+
+[aria-label^="Spotlight "] {
+  transition: transform 160ms var(--kuro-ease-out), background-color 160ms ease !important;
+  border-radius: 0 0 10px 10px;
+  padding-inline: 6px !important;
+}
+
+[aria-label^="Spotlight "]:hover {
+  transform: translate3d(0, -2px, 0) !important;
+  background-color: rgba(240, 183, 123, 0.06);
+}
+
+/* High-FPS GPU-Composited MangaCard Hover & Sheen */
+.kuro-card-shell {
+  position: relative;
+  transition: transform 180ms var(--kuro-ease-out);
+}
+
+.kuro-card-shell:hover {
+  transform: translate3d(0, -6px, 0) scale(1.025);
+  z-index: 6;
+}
+
+.kuro-card-shell [data-testid="premium-manga-card"] > div:first-child > div:first-child {
+  transition: box-shadow 180ms var(--kuro-ease-out), border-color 180ms ease;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.kuro-card-shell:hover [data-testid="premium-manga-card"] > div:first-child > div:first-child {
+  box-shadow:
+    0 18px 34px -12px rgba(0, 0, 0, 0.88),
+    0 0 0 1px rgba(240, 183, 123, 0.52);
+  border-color: rgba(240, 183, 123, 0.56);
+}
+
+.kuro-card-sheen {
+  position: absolute;
+  inset: 0;
+  border-radius: 12px;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 2;
+  background: linear-gradient(
+    135deg,
+    rgba(240, 183, 123, 0.16) 0%,
+    rgba(240, 183, 123, 0.02) 45%,
+    transparent 70%
+  );
+  opacity: 0;
+  transition: opacity 180ms ease;
+}
+
+.kuro-card-shell:hover .kuro-card-sheen {
+  opacity: 1;
+}
+
+/* Quick-Read Hover Pill on Cards */
+.kuro-card-quick-pill {
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  bottom: 58px;
+  z-index: 4;
+  pointer-events: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 5px 9px;
+  border-radius: 8px;
+  background: rgba(12, 11, 9, 0.92);
+  border: 1px solid rgba(240, 183, 123, 0.42);
+  color: #F4EFE6;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  opacity: 0;
+  transform: translate3d(0, 4px, 0);
+  transition: opacity 160ms var(--kuro-ease-out), transform 160ms var(--kuro-ease-out);
+}
+
+.kuro-card-shell:hover .kuro-card-quick-pill {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+/* Mood Tiles & Category Universe Buttons */
+[aria-label^="Mood:"] {
+  transition: transform 180ms var(--kuro-ease-out) !important;
+}
+
+[aria-label^="Mood:"]:hover {
+  transform: translate3d(0, -3px, 0) scale(1.02) !important;
+}
+
+/* Explore Collections ("Down the rabbit hole") Motion Portals */
+.kuro-collection-card {
+  position: relative;
+  overflow: hidden;
+  transition: transform 180ms var(--kuro-ease-out), box-shadow 180ms var(--kuro-ease-out) !important;
+}
+
+.kuro-collection-card:hover {
+  transform: translate3d(0, -4px, 0) scale(1.015) !important;
+  box-shadow: 0 18px 34px -12px rgba(0, 0, 0, 0.8), 0 0 0 1px rgba(240, 183, 123, 0.38) !important;
+}
+
+.kuro-collection-svg {
+  position: absolute;
+  right: -18px;
+  bottom: -18px;
+  width: 118px;
+  height: 118px;
+  opacity: 0.22;
+  pointer-events: none;
+  transition: transform 320ms var(--kuro-ease-out), opacity 220ms ease;
+}
+
+.kuro-collection-card:hover .kuro-collection-svg {
+  transform: scale(1.12) rotate(10deg);
+  opacity: 0.36;
+}
+
+/* Search Input & Source Filter Chips */
+input[aria-label="Search manga across sources"] {
+  transition: box-shadow 160ms ease, border-color 160ms ease;
+}
+
+.kuro-source-chip {
+  transition: transform 150ms var(--kuro-ease-out), border-color 150ms ease, background-color 150ms ease;
+}
+
+.kuro-source-chip:hover {
+  transform: translate3d(0, -1px, 0);
+  border-color: rgba(240, 183, 123, 0.58) !important;
+}
+
+.kuro-recent-chip {
+  transition: transform 150ms var(--kuro-ease-out), border-color 150ms ease, background-color 150ms ease;
+}
+
+.kuro-recent-chip:hover {
+  transform: translate3d(0, -1px, 0);
+  border-color: rgba(240, 183, 123, 0.65) !important;
+  background-color: #221d17 !important;
+}
+
+/* Floating Bottom Tab Bar */
+[role="tablist"] {
+  background-color: rgba(12, 11, 10, 0.94);
+  border-top: 1px solid rgba(240, 183, 123, 0.14) !important;
+  box-shadow: 0 -10px 28px -10px rgba(0, 0, 0, 0.75);
+}
+
+[role="tab"] {
+  transition: color 150ms ease, transform 150ms var(--kuro-ease-out);
+}
+
+[role="tab"]:hover {
+  transform: translate3d(0, -1.5px, 0);
+}
+
+/* Mobile & Touch High-FPS Optimization: eliminate hover overdraw, scroll parallax transforms, and layout thrash */
+@media (max-width: 768px), (hover: none) and (pointer: coarse) {
+  [data-testid="spotlight-poster"],
+  [data-testid="spotlight-depth"] {
+    transform: none !important;
+    will-change: auto !important;
+  }
+
+  .kuro-card-sheen,
+  .kuro-card-quick-pill,
+  .kuro-motion-hud,
+  [data-testid="cinematic-effects"] {
+    display: none !important;
+  }
+
+  .kuro-card-shell {
+    transition: none !important;
+    contain: layout style;
+  }
+
+  .kuro-card-shell:hover {
+    transform: none !important;
+  }
+
+  .kuro-card-shell [data-testid="premium-manga-card"] > div:first-child > div:first-child,
+  .kuro-collection-card,
+  .kuro-source-chip,
+  .kuro-recent-chip,
+  [role="tab"],
+  [aria-label^="Mood:"],
+  [aria-label^="Spotlight "] {
+    transition: none !important;
+  }
+
+  [data-testid="premium-hero-art"] img {
+    filter: none !important;
+    transform: none !important;
+  }
+}
+
