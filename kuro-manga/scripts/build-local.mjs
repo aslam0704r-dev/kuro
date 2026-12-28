@@ -17,7 +17,7 @@ export async function buildLocalAssets(){
  await mkdir('dist/vendor/local',{recursive:true});
  await copyFile('client/local/pdf-worker.mjs','dist/local-pdf-worker.mjs');
  await build({entryPoints:['client/local/archive-worker.mjs'],outfile:'dist/local-archive-worker.js',format:'esm',bundle:true,minify:true,target:'es2020',platform:'browser',external:['fs','path','crypto'],legalComments:'inline'});
- await writeFile('dist/vendor/local/libarchive.wasm',boundedArchiveWasm(await readFile('node_modules/libarchive-wasm/dist/libarchive.wasm')));
+ await writeFile('dist/vendor/local/libarchive.wasm',boundedArchiveWasm(await readFile('web-export/vendor/local/libarchive.wasm')));
  for(const name of ['pdf.mjs','pdf.worker.mjs'])await copyFile('node_modules/pdfjs-dist/build/'+name,'dist/vendor/local/'+name);
  for(const dir of ['cmaps','standard_fonts','wasm'])await copyTree('node_modules/pdfjs-dist/'+dir,'dist/vendor/local/'+dir,name=>!name.startsWith('quickjs-'));
  await copyFile('client/local/LICENSE-libarchive-wasm','dist/vendor/local/LICENSE-libarchive-wasm');
