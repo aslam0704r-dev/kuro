@@ -64,17 +64,13 @@ export function createContentRuntime(local, offline) {
         ? manga.contentApproval.checkedAt
         : now;
     const rawCover = String(manga.coverUrl || '');
+    // Route all remote provider artwork through KURO's same-origin image
+    // endpoint. Provider CDNs are deliberately not embedded in img-src CSP.
     const useRoute =
-      (['mangadex', 'asurascans'].includes(manga.sourceId) &&
-        (!rawCover ||
-          rawCover.includes('uploads.mangadex.org') ||
-          rawCover.includes('cdn.asurascans.com'))) ||
+      !rawCover ||
+      /^https:\/\//i.test(rawCover) ||
       rawCover.includes('/api/catalogue/cover');
-    const nextCover = useRoute
-      ? coverUrl(manga.sourceId, manga.id)
-      : rawCover
-        ? rawCover
-        : coverUrl(manga.sourceId, manga.id);
+    const nextCover = useRoute ? coverUrl(manga.sourceId, manga.id) : rawCover;
 
     const mainKey = keyOf(manga.sourceId, manga.id);
     const chKey = chapter ? keyOf(manga.sourceId, manga.id, chapter.id) : null;
