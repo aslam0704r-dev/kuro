@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {CONTENT_POLICY_VERSION, classifyMangaDex, classifyAniList, providerContentPolicy, forbiddenLabel} from '../client/content-policy.mjs';
+import { createContentRuntime } from '../client/content-runtime.mjs';
 
 function md(rating,names=[]){return {id:'11111111-1111-4111-8111-111111111111',type:'manga',attributes:{contentRating:arguments.length?rating:'safe',title:{en:'A journey'},description:{en:'Friends explore the mountains.'},tags:names.map(name=>({attributes:{name:{en:name},group:'content'}}))},relationships:[]};}
 function ani(flag,tags=[]){return {id:1,type:'MANGA',isAdult:arguments.length?flag:false,title:{english:'A journey'},genres:['Adventure'],tags,description:'Friends explore the mountains.'};}
@@ -29,4 +30,26 @@ test('unknown and adult providers cannot be enabled by their registry flags',()=
 test('labels normalize unicode and invisible separators without treating ordinary adult characters as explicit',()=>{
  for(const label of ['Ｈｅｎｔａｉ','hen\u200btai','R１８','18 ＋','Ecchi'])assert.equal(forbiddenLabel(label),true,label);
  for(const label of ['Adult Cast','Young Adult Fiction','Romance','Boys Love','Girls Love','Mature protagonist'])assert.equal(forbiddenLabel(label),false,label);
+});
+
+
+test('remote provider cover artwork always uses the same-origin image route', () => {
+ const previous = globalThis.location;
+ globalThis.location = { origin: 'https://kuro.example' };
+ try {
+  const runtime = createContentRuntime();
+  for (const [sourceId, id, coverUrl] of [
+   ['comix','comix-solo-leveling','https://meo.comick.pictures/cover.jpg'],
+   ['guya','guya-some-series','https://guya.cubari.moe/cover.jpg'],
+   ['mangadex','mangadex-11111111-1111-4111-8111-111111111111','https://uploads.mangadex.org/covers/11111111-1111-4111-8111-111111111111/cover.jpg']
+  ]) {
+   const row = runtime.remember({ id, sourceId, title: 'Test title', coverUrl });
+   assert.equal(row.manga.coverUrl, 'https://kuro.example/api/catalogue/cover?provider='+encodeURIComponent(sourceId)+'&id='+encodeURIComponent(id));
+  }
+  const local = runtime.remember({ id:'guya-local-blob', sourceId:'guya', title:'Local cache', coverUrl:'blob:https://kuro.example/local-cover' });
+  assert.equal(local.manga.coverUrl, 'blob:https://kuro.example/local-cover');
+ } finally {
+  if (previous === undefined) delete globalThis.location;
+  else globalThis.location = previous;
+ }
 });
