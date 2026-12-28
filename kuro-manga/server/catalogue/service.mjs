@@ -470,14 +470,14 @@ export function createCatalogueService({coordinator,ticketKey,usage='',fetcher=f
   readableSnapshot:()=>readable.rows(),
   async cover(provider,id){
    let row=await content.manga(provider,id);
-   if(!row.coverUrl&&isLiveFetcher&&provider==='mangadraft'){
+   // Each Vercel image request can start in a fresh function instance. Resolve
+   // details in this request instead of scheduling a background lookup that
+   // cannot update the response or the next instance's in-memory approval map.
+   if(!row.coverUrl&&isLiveFetcher){
     try{await service.call(provider,'details',{id});row=await content.manga(provider,id);}catch{}
    }
    if(!row.coverUrl){
-    if(isLiveFetcher){
-     service.call(provider,'details',{id}).catch(()=>{});
-     return fallbackCoverImage(row.manga?.title||id,providerFor(provider)?.name||provider);
-    }
+    if(isLiveFetcher)return fallbackCoverImage(row.manga?.title||id,providerFor(provider)?.name||provider);
     throw sourceError('Approved cover is unavailable',404);
    }
    let policy=row.coverPolicy;
