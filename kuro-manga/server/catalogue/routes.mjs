@@ -115,14 +115,14 @@ let routes;
 export async function catalogueRoute(req,res,url){
  if(!url.pathname.startsWith('/api/catalogue/'))return false;
  if(!routes){
-  const production=process.env.VERCEL==='1',redisUrl=process.env.UPSTASH_REDIS_REST_URL||'',token=process.env.UPSTASH_REDIS_REST_TOKEN||'';
+  const onVercel=process.env.VERCEL==='1',production=process.env.VERCEL_ENV==='production',redisUrl=process.env.UPSTASH_REDIS_REST_URL||'',token=process.env.UPSTASH_REDIS_REST_TOKEN||'';
   let coordinator;
-  if(redisUrl&&token){const parsed=new URL(redisUrl);const localFixture=!production&&process.env.AUTH_TEST_MODE==='1'&&parsed.protocol==='http:'&&parsed.hostname==='127.0.0.1';
+  if(redisUrl&&token){const parsed=new URL(redisUrl);const localFixture=!onVercel&&process.env.AUTH_TEST_MODE==='1'&&parsed.protocol==='http:'&&parsed.hostname==='127.0.0.1';
    if((!localFixture&&(parsed.protocol!=='https:'||!/^[a-z0-9-]+\.upstash\.io$/.test(parsed.hostname)))||parsed.username||parsed.password||parsed.search||parsed.hash||parsed.pathname!=='/')throw sourceError('Catalogue coordination configuration is invalid',503);
    coordinator=createRedisCoordinator(redisUrl,token);
   }else if(production){send(res,503,{error:'Configure the existing server Redis connection for catalogue limits and cache.'});return true;}
   else coordinator=createMemoryCoordinator();
-  const encoded=process.env.AUTH_ENCRYPTION_KEY||'';let key=encoded?Buffer.from(encoded,'base64'):production?null:randomBytes(32);
+  const encoded=process.env.AUTH_ENCRYPTION_KEY||'';let key=encoded?Buffer.from(encoded,'base64'):onVercel?null:randomBytes(32);
   if(key&&(key.length!==32||encoded&&key.toString('base64')!==encoded))key=null;
   const seed=JSON.parse(await readFile(new URL('../../data/readable-audit.json',import.meta.url),'utf8'));
   const now=Date.now(),freshSeed=(seed.inventory||[]).map(row=>({...row,checkedAt:now,expiresAt:now+6*3600000}));
