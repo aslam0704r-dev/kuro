@@ -2,7 +2,7 @@ import test from 'node:test';import assert from 'node:assert/strict';import {rea
 import {boundedArchiveWasm} from '../scripts/build-local.mjs';
 import {securityHeaders} from '../server/security.mjs';
 test('the shipped archive module enforces its 512 MiB memory maximum',async()=>{
- const bytes=boundedArchiveWasm(await readFile(new URL('../web-export/vendor/local/libarchive.wasm',import.meta.url)));
+ const bytes=boundedArchiveWasm(await readFile(new URL('../node_modules/libarchive-wasm/dist/libarchive.wasm',import.meta.url)));
  const mod=await WebAssembly.compile(bytes),imports={};for(const item of WebAssembly.Module.imports(mod)){imports[item.module]??={};imports[item.module][item.name]=()=>0;}
  const instance=await WebAssembly.instantiate(mod,imports),memory=Object.values(instance.exports).find(x=>x instanceof WebAssembly.Memory);
  assert.ok(memory);assert.throws(()=>memory.grow(8192),RangeError);

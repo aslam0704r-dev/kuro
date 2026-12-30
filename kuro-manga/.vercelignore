@@ -8,9 +8,9 @@ tests/
 *.sqlite*
 *.key
 *.log
-work/
 native/
 *.jks
 *.keystore
 *.pfx
 *.dpapi
+work/

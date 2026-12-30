@@ -79,7 +79,7 @@ arrive together. Use the existing KURO deployment/project.
 | Framework | Other |
 | Root Directory | Folder containing `vercel.json`; preferably the repository root |
 | Node.js | 22.x |
-| Install | `npm install --ignore-scripts` |
+| Install | `npm ci --ignore-scripts` |
 | Build | `npm run build` |
 | Output | `dist` |
 
@@ -129,7 +129,7 @@ the **Storage API or dashboard** to remove unused objects. Do not delete rows fr
 
 ## Local development and tests
 
-Use Node 22.13+ in the 22.x line. Install with `npm install --ignore-scripts`, then run
+Use Node 22.13+ in the 22.x line. Install with `npm ci --ignore-scripts`, then run
 `npm run build`. Use a private `.env.server` for the existing account configuration;
 the example file contains setting names only. `npm start` runs the local server.
 

@@ -60,7 +60,7 @@ the profile additions.
 Use Node 22.13+ in the 22.x line:
 
 ~~~sh
-npm install --ignore-scripts
+npm ci --ignore-scripts
 npm run build
 npm test
 ~~~

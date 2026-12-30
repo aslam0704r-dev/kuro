@@ -8,3 +8,10 @@ private-data/
 .env*
 !.env.example
 !.env.server.example
+
+# Local secrets and temporary workspace data
+.cache/
+.aistudio/
+
+# Local verification screenshots
+work/
